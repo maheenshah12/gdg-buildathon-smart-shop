@@ -1,729 +1,121 @@
 "use client";
-
-import { useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  Calculator,
-  CheckCircle2,
-  ClipboardCheck,
-  HelpCircle,
-  Minus,
-  PackageMinus,
-  Plus,
-  RotateCcw,
-  ShieldAlert,
-  TrendingUp,
-} from "lucide-react";
-import { AwaitingBackendNotice } from "@/components/shared/AwaitingBackendNotice";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useRef,useState } from "react";
+import { AlertTriangle,CheckCircle2,ClipboardCheck,Plus,RefreshCw,Trash2 } from "lucide-react";
+import { Alert,AlertDescription,AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card,CardContent,CardDescription,CardHeader,CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getBillDraftDemoAdapter } from "@/lib/adapters/previewAdapters";
+import { BackendState } from "@/components/shared/BackendState";
+import { confirmReviewedBill,fetchBill,reviewBill } from "@/lib/api/bill";
+import { notifyDataChanged } from "@/lib/api/apiClient";
+import { fetchBills,fetchProducts } from "@/lib/api/records";
+import { editableBill,hasFinancialWarnings } from "@/lib/bill-review";
 import { formatPkr } from "@/lib/formatters";
-import { useI18n } from "@/lib/i18n/context";
-import type {
-  BillDraftLineItemViewModel,
-  BillDraftViewModel,
-} from "@/types/ui";
-import {
-  calculateDraftTotals,
-  computeItemFlags,
-  deriveBillWarnings,
-  type BillWarningKind,
-} from "./bill-warnings";
+import { useBackendData } from "@/lib/use-backend-data";
+import type { BillItemInput,BillRecord,BillReviewInput,ProductInput,StockRecord } from "@/types/api";
 
-function cloneDraft(source: BillDraftViewModel): BillDraftViewModel {
-  return {
-    ...source,
-    items: source.items.map((item) => ({ ...item })),
-  };
+const loadReviewData=async()=>{const [bills,products]=await Promise.all([fetchBills(),fetchProducts()]);return {bills,products};};
+const evidenceLabels:Record<string,string>={previous_rate:"Previous rate (PKR)",current_rate:"Reviewed rate (PKR)",percent:"Change (%)",missing_quantity:"Verified missing quantity",missing_value:"Missing value (PKR)",difference:"Difference (PKR)",calculated:"Calculated amount (PKR)",declared:"Declared amount (PKR)",potential_extra_cost:"Potential extra cost (PKR)",observed_rate:"Other observed rate (PKR)",date:"Observed date"};
+type Props={bill:BillRecord|null;onBillChange:(bill:BillRecord)=>void};
+export function BillReviewWorkspace({bill,onBillChange}:Props) {
+  const state=useBackendData(loadReviewData);
+  if(!state.data)return <BackendState loading={state.loading} error={state.error} onRetry={state.reload}/>;
+  return <div className="space-y-5">
+    <Card><CardHeader><CardTitle className="text-lg">Saved supplier bills</CardTitle><CardDescription>Choose a draft to review, or inspect a confirmed purchase.</CardDescription></CardHeader>
+    <CardContent><select aria-label="Select saved bill" className="h-12 w-full rounded-xl border border-border bg-card px-3" value={bill?.id??""}
+      onChange={e=>{const selected=state.data?.bills.find(b=>b.id===e.target.value);if(selected)onBillChange(selected);}}>
+      <option value="">Select a bill ({state.data.bills.length})</option>
+      {state.data.bills.map(b=><option key={b.id} value={b.id}>{b.document.supplier_name||"Unknown supplier"} · {b.document.invoice_number||b.document.invoice_date||"Undated"} · {b.status}</option>)}
+    </select></CardContent></Card>
+    {bill?<BillEditor key={`${bill.id}:${bill.version}:${bill.status}`} bill={bill} products={state.data.products} onBillChange={onBillChange}/>:<p className="text-sm text-muted-foreground">Upload an image or select a saved bill. Extraction alone never changes inventory.</p>}
+  </div>;
 }
 
-function getWarningIcon(kind: BillWarningKind) {
-  switch (kind) {
-    case "price-increase":
-      return TrendingUp;
-    case "short-delivery":
-      return PackageMinus;
-    case "total-mismatch":
-      return Calculator;
-    case "uncertain-item":
-      return HelpCircle;
-  }
-}
-
-export function BillReviewWorkspace() {
-  const { locale, config, t } = useI18n();
-  const demoEnvelope = useMemo(() => getBillDraftDemoAdapter(), []);
-
-  const [draft, setDraft] = useState<BillDraftViewModel>(() =>
-    cloneDraft(demoEnvelope.data)
-  );
-  const [physicallyVerified, setPhysicallyVerified] = useState(false);
-
-  const totals = useMemo(() => calculateDraftTotals(draft), [draft]);
-  const warnings = useMemo(
-    () => deriveBillWarnings(draft, locale, config.intlLocale),
-    [config.intlLocale, draft, locale]
-  );
-
-  const handleResetDemo = () => {
-    setDraft(cloneDraft(demoEnvelope.data));
-    setPhysicallyVerified(false);
+function BillEditor({bill,products,onBillChange}:Props & {bill:BillRecord;products:StockRecord[]}) {
+  const [draft,setDraft]=useState<BillReviewInput>(()=>editableBill(bill));
+  const [dirty,setDirty]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null);
+  const [message,setMessage]=useState<string|null>(null),[physical,setPhysical]=useState(false),[allReceived,setAllReceived]=useState(false),[ack,setAck]=useState(false);
+  const reviewRequest=useRef<{fingerprint:string;key:string}|null>(null);
+  const confirmationKey=useRef<string|null>(null);
+  const immutable=bill.status!=="pending_review";
+  const financial=hasFinancialWarnings(bill.document);
+  const setField=<K extends keyof BillReviewInput>(key:K,value:BillReviewInput[K])=>{setDraft(prev=>({...prev,[key]:value}));setDirty(true);setError(null);};
+  const itemField=<K extends keyof BillItemInput>(index:number,key:K,value:BillItemInput[K])=>setField("items",draft.items.map((item,i)=>i===index?{...item,[key]:value}:item));
+  const nullable=(value:string)=>value===""?null:value;
+  const refresh=async()=>{const result=await fetchBill(bill.id);if(result.ok&&result.data)onBillChange(result.data.data);else setError(result.error);};
+  const save=async()=>{
+    setBusy(true);setError(null);setMessage(null);
+    const fingerprint=JSON.stringify(draft);
+    if(reviewRequest.current?.fingerprint!==fingerprint) reviewRequest.current={fingerprint,key:crypto.randomUUID()};
+    try {
+      const result=await reviewBill(bill.id,draft,reviewRequest.current.key);
+      if(result.ok&&result.data){onBillChange(result.data.data);notifyDataChanged();}
+      else setError(result.error);
+    } finally {setBusy(false);}
   };
-
-  const updateItem = (
-    itemId: string,
-    updater: (prev: BillDraftLineItemViewModel) => BillDraftLineItemViewModel
-  ) => {
-    setDraft((prev) => ({
-      ...prev,
-      items: prev.items.map((item) => (item.id === itemId ? updater(item) : item)),
-    }));
+  const confirm=async()=>{
+    if(dirty||!physical||(financial&&!ack)||busy)return;
+    setBusy(true);setError(null);confirmationKey.current??=crypto.randomUUID();
+    try {
+      const result=await confirmReviewedBill(bill.id,{version:bill.version,all_items_received:allReceived,
+        acknowledge_financial_warnings:ack,idempotency_key:confirmationKey.current});
+      if(result.ok&&result.data){
+        setMessage(result.data.message);onBillChange({...bill,status:"confirmed"});notifyDataChanged();await refresh();
+      } else setError(result.error);
+    } finally {setBusy(false);}
   };
-
-  const renderStatusBadges = (item: BillDraftLineItemViewModel) => {
-    const flags = computeItemFlags(item);
-    return (
-      <div className="flex flex-wrap gap-1.5">
-        {flags.hasPriceIncrease ? (
-          <Badge variant="amber" className="text-[10px]">
-            +{formatPkr(flags.priceDeltaPkr, { locale: config.intlLocale })} Rate
-          </Badge>
-        ) : null}
-        {flags.hasShortDelivery ? (
-          <Badge variant="destructive" className="text-[10px]">
-            -{flags.qtyShortfall} {item.unit} Short
-          </Badge>
-        ) : null}
-        {flags.qtyOverage > 0 ? (
-          <Badge variant="amber" className="text-[10px]">
-            +{flags.qtyOverage} {item.unit} Extra
-          </Badge>
-        ) : null}
-        {flags.isUncertain ? (
-          <Badge variant="amber" className="text-[10px]">
-            Uncertain
-          </Badge>
-        ) : null}
-        {!flags.hasPriceIncrease &&
-        !flags.hasQtyDiscrepancy &&
-        !flags.isUncertain ? (
-          <Badge variant="emerald" className="text-[10px]">
-            Verified Match
-          </Badge>
-        ) : null}
-      </div>
-    );
+  const selectProduct=(index:number,value:string)=>{
+    const items=[...draft.items];const item={...items[index]};
+    if(value==="__new__") {
+      item.product_id=null;item.new_product={name:item.raw_product_name||"",base_unit:["kg","L","piece","packet"].includes(item.unit||"")?item.unit as ProductInput["base_unit"]:"piece",selling_price:null,low_stock_threshold:"5"};
+    } else {item.product_id=value||null;item.new_product=null;}
+    items[index]=item;setField("items",items);
   };
-
-  return (
-    <div className="space-y-5">
-      {/* Synthetic Demo Warning */}
-      <Alert variant="amber">
-        <ShieldAlert className="h-4 w-4" />
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <AlertTitle className="flex flex-wrap items-center gap-2">
-              <span>{t.bills.syntheticDraftTitle}</span>
-              <Badge variant="amber">{t.home.demoTag}</Badge>
-            </AlertTitle>
-            <AlertDescription>{t.bills.notRealAiNotice}</AlertDescription>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={handleResetDemo}
-            className="w-fit shrink-0 border-amber-300 bg-white text-amber-950 hover:bg-amber-100"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>{t.bills.resetDemoDraft}</span>
-          </Button>
-        </div>
-      </Alert>
-
-      {/* Bill Header Review Fields + Totals Summary */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <CardTitle className="text-lg">
-                {t.bills.syntheticDraftTitle}
-              </CardTitle>
-              <CardDescription className="mt-1">
-                {t.bills.syntheticDraftSubtitle}
-              </CardDescription>
-            </div>
-            <Badge variant="amber">{t.home.demoTag}</Badge>
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="bill-supplier-name">
-                {t.bills.supplierNameLabel}
-              </Label>
-              <Input
-                id="bill-supplier-name"
-                value={draft.supplierName}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, supplierName: e.target.value }))
-                }
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="bill-date-input">{t.bills.billDateLabel}</Label>
-              <Input
-                id="bill-date-input"
-                type="date"
-                dir="ltr"
-                value={draft.billDateInput}
-                onChange={(e) =>
-                  setDraft((prev) => ({ ...prev, billDateInput: e.target.value }))
-                }
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="bill-printed-total">
-                {t.bills.printedTotalLabel}
-              </Label>
-              <Input
-                id="bill-printed-total"
-                type="number"
-                min={0}
-                dir="ltr"
-                value={draft.printedInvoiceTotalPkr}
-                onChange={(e) => {
-                  const next = Number(e.target.value);
-                  setDraft((prev) => ({
-                    ...prev,
-                    printedInvoiceTotalPkr: Number.isNaN(next)
-                      ? 0
-                      : Math.max(0, next),
-                  }));
-                }}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-border bg-secondary/35 p-3.5">
-              <p className="text-xs text-muted-foreground">
-                {t.bills.printedTotalLabel}
-              </p>
-              <p className="mt-1 text-lg font-bold text-foreground" dir="ltr">
-                {formatPkr(draft.printedInvoiceTotalPkr, {
-                  locale: config.intlLocale,
-                })}
-              </p>
-            </div>
-
-            <div
-              className={`rounded-xl border p-3.5 ${
-                totals.hasTotalMismatch
-                  ? "border-red-200 bg-red-50/70"
-                  : "border-emerald-200 bg-accent/60"
-              }`}
-            >
-              <p className="text-xs text-muted-foreground">
-                {t.bills.calculatedTotalLabel}
-              </p>
-              <div className="mt-1 flex items-center justify-between gap-2">
-                <p className="text-lg font-bold text-foreground" dir="ltr">
-                  {formatPkr(totals.calculatedBilledTotalPkr, {
-                    locale: config.intlLocale,
-                  })}
-                </p>
-                {totals.hasTotalMismatch ? (
-                  <Badge variant="destructive" dir="ltr" className="text-[10px]">
-                    Diff:{" "}
-                    {formatPkr(Math.abs(totals.totalDifferencePkr), {
-                      locale: config.intlLocale,
-                    })}
-                  </Badge>
-                ) : (
-                  <Badge variant="emerald" className="text-[10px]">
-                    Matched
-                  </Badge>
-                )}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-border bg-secondary/35 p-3.5">
-              <p className="text-xs text-muted-foreground">
-                {t.bills.receivedValueLabel}
-              </p>
-              <p className="mt-1 text-lg font-bold text-primary" dir="ltr">
-                {formatPkr(totals.calculatedReceivedValuePkr, {
-                  locale: config.intlLocale,
-                })}
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Warning System */}
-      <Card className={warnings.length > 0 ? "border-amber-200" : undefined}>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <AlertTriangle
-                  className={`h-5 w-5 ${
-                    warnings.length > 0 ? "text-amber-600" : "text-primary"
-                  }`}
-                />
-                <span>{t.bills.warningsTitle}</span>
-              </CardTitle>
-              <CardDescription className="mt-1">
-                {t.bills.warningsSubtitle}
-              </CardDescription>
-            </div>
-            <Badge
-              variant={warnings.length > 0 ? "amber" : "emerald"}
-              dir="ltr"
-            >
-              {warnings.length}
-            </Badge>
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-2.5">
-          {warnings.length === 0 ? (
-            <Alert variant="emerald">
-              <CheckCircle2 className="h-4 w-4" />
-              <AlertDescription>{t.bills.noWarningsText}</AlertDescription>
-            </Alert>
-          ) : (
-            warnings.map((warning) => {
-              const Icon = getWarningIcon(warning.kind);
-              return (
-                <Alert key={warning.id} variant={warning.severity}>
-                  <Icon className="h-4 w-4" />
-                  <AlertTitle>{warning.title}</AlertTitle>
-                  <AlertDescription>{warning.explanation}</AlertDescription>
-                </Alert>
-              );
-            })
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Extracted Items + Delivery Verification */}
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <CardTitle className="text-lg">{t.bills.itemsTitle}</CardTitle>
-              <CardDescription className="mt-1">
-                {t.bills.itemsSubtitle}
-              </CardDescription>
-            </div>
-            <Badge variant="amber">{t.home.demoTag}</Badge>
-          </div>
-        </CardHeader>
-
-        <CardContent>
-          {/* Desktop Table */}
-          <div className="hidden overflow-x-auto md:block">
-            <table className="w-full border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border text-start text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="py-3 pe-3 text-start">{t.bills.colItem}</th>
-                  <th className="px-2 py-3 text-start">
-                    {t.bills.colBilledQty}
-                  </th>
-                  <th className="px-2 py-3 text-start">
-                    {t.bills.colReceivedQty}
-                  </th>
-                  <th className="px-2 py-3 text-start">
-                    {t.bills.colUnitPrice}
-                  </th>
-                  <th className="px-2 py-3 text-start">
-                    {t.bills.colLineTotal}
-                  </th>
-                  <th className="py-3 ps-2 text-start">{t.bills.colStatus}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/80">
-                {draft.items.map((item) => {
-                  const flags = computeItemFlags(item);
-                  return (
-                    <tr
-                      key={item.id}
-                      className={
-                        flags.hasShortDelivery
-                          ? "bg-red-50/35"
-                          : flags.isUncertain || flags.hasPriceIncrease
-                            ? "bg-amber-50/35"
-                            : undefined
-                      }
-                    >
-                      <td className="min-w-48 py-3.5 pe-3 align-top">
-                        <Input
-                          aria-label={`${t.bills.colItem} ${item.itemName}`}
-                          value={item.itemName}
-                          onChange={(e) =>
-                            updateItem(item.id, (prev) => ({
-                              ...prev,
-                              itemName: e.target.value,
-                            }))
-                          }
-                          className="h-10"
-                        />
-                        {flags.isUncertain ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateItem(item.id, (prev) => ({
-                                ...prev,
-                                isUncertain: false,
-                              }))
-                            }
-                            className="mt-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer"
-                          >
-                            Mark item name verified
-                          </button>
-                        ) : null}
-                      </td>
-
-                      <td className="w-32 px-2 py-3.5 align-top">
-                        <div className="flex items-center gap-1.5">
-                          <Input
-                            aria-label={`${t.bills.colBilledQty} ${item.itemName}`}
-                            type="number"
-                            min={0}
-                            dir="ltr"
-                            value={item.billedQty}
-                            onChange={(e) => {
-                              const val = Number(e.target.value);
-                              updateItem(item.id, (prev) => ({
-                                ...prev,
-                                billedQty: Number.isNaN(val)
-                                  ? 0
-                                  : Math.max(0, val),
-                              }));
-                            }}
-                            className="h-10 w-20"
-                          />
-                          <span className="text-xs text-muted-foreground">
-                            {item.unit}
-                          </span>
-                        </div>
-                      </td>
-
-                      <td className="w-44 px-2 py-3.5 align-top">
-                        <div className="flex items-center gap-1">
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="outline"
-                            aria-label={`Decrease received quantity for ${item.itemName}`}
-                            onClick={() =>
-                              updateItem(item.id, (prev) => ({
-                                ...prev,
-                                receivedQty: Math.max(0, prev.receivedQty - 1),
-                              }))
-                            }
-                            className="h-10 w-9 shrink-0"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </Button>
-                          <Input
-                            aria-label={`${t.bills.colReceivedQty} ${item.itemName}`}
-                            type="number"
-                            min={0}
-                            dir="ltr"
-                            value={item.receivedQty}
-                            onChange={(e) => {
-                              const val = Number(e.target.value);
-                              updateItem(item.id, (prev) => ({
-                                ...prev,
-                                receivedQty: Number.isNaN(val)
-                                  ? 0
-                                  : Math.max(0, val),
-                              }));
-                            }}
-                            className={`h-10 w-16 text-center font-semibold ${
-                              flags.hasQtyDiscrepancy
-                                ? "border-red-300 bg-red-50 text-red-900"
-                                : "border-emerald-300 bg-accent/40 text-emerald-950"
-                            }`}
-                          />
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="outline"
-                            aria-label={`Increase received quantity for ${item.itemName}`}
-                            onClick={() =>
-                              updateItem(item.id, (prev) => ({
-                                ...prev,
-                                receivedQty: prev.receivedQty + 1,
-                              }))
-                            }
-                            className="h-10 w-9 shrink-0"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      </td>
-
-                      <td className="w-32 px-2 py-3.5 align-top">
-                        <Input
-                          aria-label={`${t.bills.colUnitPrice} ${item.itemName}`}
-                          type="number"
-                          min={0}
-                          dir="ltr"
-                          value={item.billedUnitPricePkr}
-                          onChange={(e) => {
-                            const val = Number(e.target.value);
-                            updateItem(item.id, (prev) => ({
-                              ...prev,
-                              billedUnitPricePkr: Number.isNaN(val)
-                                ? 0
-                                : Math.max(0, val),
-                            }));
-                          }}
-                          className="h-10 w-24"
-                        />
-                        {item.previousRecordedPricePkr !== null ? (
-                          <p className="mt-1 text-[11px] text-muted-foreground" dir="ltr">
-                            Last:{" "}
-                            {formatPkr(item.previousRecordedPricePkr, {
-                              locale: config.intlLocale,
-                            })}
-                          </p>
-                        ) : null}
-                      </td>
-
-                      <td className="px-2 py-4 align-top font-semibold text-foreground" dir="ltr">
-                        {formatPkr(flags.lineBilledTotalPkr, {
-                          locale: config.intlLocale,
-                        })}
-                      </td>
-
-                      <td className="py-3.5 ps-2 align-top">
-                        {renderStatusBadges(item)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Mobile Card Layout */}
-          <div className="space-y-3 md:hidden">
-            {draft.items.map((item) => {
-              const flags = computeItemFlags(item);
-              return (
-                <div
-                  key={item.id}
-                  className={`space-y-3 rounded-2xl border p-4 ${
-                    flags.hasShortDelivery
-                      ? "border-red-200 bg-red-50/35"
-                      : flags.isUncertain || flags.hasPriceIncrease
-                        ? "border-amber-200 bg-amber-50/35"
-                        : "border-border bg-secondary/20"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex-1 space-y-1.5">
-                      <Label>{t.bills.colItem}</Label>
-                      <Input
-                        value={item.itemName}
-                        onChange={(e) =>
-                          updateItem(item.id, (prev) => ({
-                            ...prev,
-                            itemName: e.target.value,
-                          }))
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  {renderStatusBadges(item)}
-
-                  {flags.isUncertain ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateItem(item.id, (prev) => ({
-                          ...prev,
-                          isUncertain: false,
-                        }))
-                      }
-                      className="text-xs font-semibold text-primary hover:underline cursor-pointer"
-                    >
-                      Mark item name verified
-                    </button>
-                  ) : null}
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-1">
-                      <Label className="text-xs">
-                        {t.bills.colBilledQty} ({item.unit})
-                      </Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        dir="ltr"
-                        value={item.billedQty}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          updateItem(item.id, (prev) => ({
-                            ...prev,
-                            billedQty: Number.isNaN(val) ? 0 : Math.max(0, val),
-                          }));
-                        }}
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label className="text-xs">{t.bills.colUnitPrice}</Label>
-                      <Input
-                        type="number"
-                        min={0}
-                        dir="ltr"
-                        value={item.billedUnitPricePkr}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          updateItem(item.id, (prev) => ({
-                            ...prev,
-                            billedUnitPricePkr: Number.isNaN(val)
-                              ? 0
-                              : Math.max(0, val),
-                          }));
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5 rounded-xl border border-border bg-card p-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-foreground">
-                        {t.bills.colReceivedQty} ({item.unit})
-                      </span>
-                      <span className="font-semibold text-foreground" dir="ltr">
-                        {t.bills.colLineTotal}:{" "}
-                        {formatPkr(flags.lineBilledTotalPkr, {
-                          locale: config.intlLocale,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 pt-1">
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="outline"
-                        aria-label={`Decrease received quantity for ${item.itemName}`}
-                        onClick={() =>
-                          updateItem(item.id, (prev) => ({
-                            ...prev,
-                            receivedQty: Math.max(0, prev.receivedQty - 1),
-                          }))
-                        }
-                      >
-                        <Minus className="h-4 w-4" />
-                      </Button>
-                      <Input
-                        type="number"
-                        min={0}
-                        dir="ltr"
-                        value={item.receivedQty}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          updateItem(item.id, (prev) => ({
-                            ...prev,
-                            receivedQty: Number.isNaN(val)
-                              ? 0
-                              : Math.max(0, val),
-                          }));
-                        }}
-                        className={`flex-1 text-center font-semibold ${
-                          flags.hasQtyDiscrepancy
-                            ? "border-red-300 bg-red-50 text-red-900"
-                            : "border-emerald-300 bg-accent/40 text-emerald-950"
-                        }`}
-                      />
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="outline"
-                        aria-label={`Increase received quantity for ${item.itemName}`}
-                        onClick={() =>
-                          updateItem(item.id, (prev) => ({
-                            ...prev,
-                            receivedQty: prev.receivedQty + 1,
-                          }))
-                        }
-                      >
-                        <Plus className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Confirmation (Awaiting Backend Integration) */}
-      <Card className="border-emerald-200/80">
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <ClipboardCheck className="h-5 w-5 text-primary" />
-            <span>{t.bills.confirmCardTitle}</span>
-          </CardTitle>
-          <CardDescription>{t.bills.confirmCardSubtitle}</CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          <label className="flex min-h-11 items-start gap-3 rounded-xl border border-border bg-secondary/35 p-3.5 text-sm cursor-pointer">
-            <input
-              type="checkbox"
-              checked={physicallyVerified}
-              onChange={(e) => setPhysicallyVerified(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 accent-emerald-600"
-            />
-            <span className="leading-relaxed text-foreground">
-              {t.bills.verifyCheckboxLabel}
-            </span>
-          </label>
-
-          <AwaitingBackendNotice
-            endpoint="TODO(API_CONTRACT): bill confirmation endpoint"
-            description="Bill confirmation and deterministic stock updates are disabled until backend/API_CONTRACT.md defines the canonical confirmation endpoint. No stock has been updated."
-          />
-
-          <Button
-            type="button"
-            size="lg"
-            disabled
-            className="h-auto min-h-12 w-full whitespace-normal py-2.5 text-center leading-snug"
-            title={t.app.awaitingBackendBadge}
-          >
-            <ClipboardCheck className="h-4 w-4 shrink-0" />
-            <span>{t.bills.confirmButtonDisabled}</span>
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
-  );
+  const headerFields:[keyof BillReviewInput,string,string][]=[
+    ["supplier_name","Supplier name","text"],["supplier_contact","Supplier contact","text"],["supplier_location","Supplier location","text"],
+    ["invoice_number","Invoice number","text"],["invoice_date","Invoice date","date"],
+    ["declared_total","Printed final total (PKR)","number"],["subtotal","Printed subtotal (PKR)","number"],
+    ["discount","Discount (PKR)","number"],["tax","Tax (PKR)","number"],["other_charges","Other charges (PKR)","number"]];
+  return <div className="space-y-5">
+    <Alert variant={immutable?"emerald":"amber"}><ClipboardCheck className="h-4 w-4"/><AlertTitle>{immutable?"Confirmed purchase · read only":"Review extraction and count the delivery"}</AlertTitle><AlertDescription>Blank amounts are unknown. Enter zero only when a charge is absent. Only confirmed actual receipts increase stock.</AlertDescription></Alert>
+    {error?<Alert variant="destructive" role="alert"><AlertTitle>Review needs attention</AlertTitle><AlertDescription>{error} <button type="button" onClick={()=>void refresh()} className="underline">Reload saved bill</button></AlertDescription></Alert>:null}
+    {message?<Alert variant="emerald"><AlertDescription>{message}</AlertDescription></Alert>:null}
+    <fieldset disabled={busy||immutable} className="min-w-0 space-y-5">
+      <Card><CardHeader><div className="flex items-center justify-between"><CardTitle className="text-lg">Bill details</CardTitle><Badge variant="amber">{bill.status}</Badge></div><CardDescription>Correct supplier details, printed amounts and invoice units.</CardDescription></CardHeader>
+      <CardContent className="space-y-5"><div className="grid gap-4 sm:grid-cols-3">{headerFields.map(([key,label,type])=><div key={key} className="space-y-1.5"><Label htmlFor={`bill-${key}`}>{label}</Label><Input id={`bill-${key}`} type={type} min={type==="number"?0:undefined} step={type==="number"?"0.0001":undefined} dir="auto"
+        value={typeof draft[key]==="string"?draft[key] as string:""} onChange={e=>setField(key,nullable(e.target.value) as never)}/></div>)}</div>
+      <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl border bg-secondary/35 p-3.5"><p className="text-xs text-muted-foreground">Printed final total</p><p className="mt-1 text-lg font-bold">{formatPkr(draft.declared_total)}</p></div><div className="rounded-xl border bg-secondary/35 p-3.5"><p className="text-xs text-muted-foreground">Calculated total from saved review</p><p className="mt-1 text-lg font-bold">{formatPkr(bill.document.calculated_total)}</p></div></div>
+      </CardContent></Card>
+      <Card><CardHeader><CardTitle className="text-lg">Line items and actual received quantities</CardTitle><CardDescription>Keep an unverified receipt blank; a missing receipt is not automatically a short delivery.</CardDescription></CardHeader><CardContent className="space-y-4">
+        {draft.items.map((item,index)=><div key={index} className="space-y-3 rounded-xl border border-border bg-secondary/25 p-4">
+          <div className="flex items-center justify-between"><strong>Line {index+1}</strong><Button type="button" variant="outline" size="sm" aria-label={`Remove line ${index+1}`} onClick={()=>setField("items",draft.items.filter((_,i)=>i!==index))}><Trash2 className="h-4 w-4"/></Button></div>
+          <div className="grid gap-3 sm:grid-cols-2"><div><Label>Printed product name</Label><Input aria-label={`Line ${index+1} product name`} value={item.raw_product_name??""} onChange={e=>itemField(index,"raw_product_name",nullable(e.target.value))}/></div>
+          <div><Label>Match inventory product</Label><select aria-label={`Line ${index+1} inventory product`} className="h-11 w-full rounded-xl border bg-card px-3" value={item.new_product?"__new__":item.product_id??""} onChange={e=>selectProduct(index,e.target.value)}><option value="">Choose exact product</option>{products.map(p=><option key={p.id} value={p.id}>{p.name} ({p.base_unit})</option>)}<option value="__new__">Create a new product on confirmation</option></select></div></div>
+          {item.new_product?<div className="grid gap-3 rounded-lg border border-emerald-200 bg-accent/40 p-3 sm:grid-cols-3"><div><Label>New product name</Label><Input aria-label={`Line ${index+1} new product name`} value={item.new_product.name} onChange={e=>itemField(index,"new_product",{...item.new_product!,name:e.target.value})}/></div><div><Label>Base unit</Label><select aria-label={`Line ${index+1} new product unit`} className="h-11 w-full rounded-xl border bg-card px-3" value={item.new_product.base_unit} onChange={e=>itemField(index,"new_product",{...item.new_product!,base_unit:e.target.value as ProductInput["base_unit"]})}>{["kg","L","piece","packet"].map(unit=><option key={unit}>{unit}</option>)}</select></div><div><Label>Selling price / base unit (optional)</Label><Input type="number" min="0" step="0.0001" aria-label={`Line ${index+1} new selling price`} value={item.new_product.selling_price??""} onChange={e=>itemField(index,"new_product",{...item.new_product!,selling_price:nullable(e.target.value)})}/></div></div>:null}
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-4">{([
+            ["quantity","Billed quantity"],["received_quantity","Received quantity"],["unit","Invoice unit"],
+            ["pack_size","Units per pack (if applicable)"],["unit_rate","Unit rate (PKR)"],["line_total","Printed line total (PKR)"],["line_discount","Line discount (PKR, optional)"],
+          ] as const).map(([key,label])=><div key={key}><Label>{label}</Label><Input aria-label={`Line ${index+1} ${label}`} type={key==="unit"?"text":"number"} step={key==="unit"?undefined:"0.0001"} min={key==="unit"?undefined:0} placeholder={key==="received_quantity"?"Not verified":undefined}
+            value={item[key]??""} onChange={e=>itemField(index,key,nullable(e.target.value))}/></div>)}</div>
+        </div>)}
+        <Button type="button" variant="outline" onClick={()=>setField("items",[...draft.items,{raw_product_name:null,product_id:null,new_product:null,quantity:null,received_quantity:null,unit:null,pack_size:null,unit_rate:null,line_total:null,line_discount:null}])}><Plus className="h-4 w-4"/>Add missing line</Button>
+      </CardContent></Card>
+      <Card><CardHeader><CardTitle className="text-lg">Saved checks and extraction warnings</CardTitle><CardDescription>Checks are recalculated by the backend when you save. Warnings may overlap; do not add them as separate losses.</CardDescription></CardHeader><CardContent className="space-y-3">
+        {dirty?<Alert variant="amber"><AlertDescription>Unsaved corrections. Save the review to recalculate checks before confirmation.</AlertDescription></Alert>:null}
+        {(bill.document.extraction_warnings??[]).map((warning,i)=><Alert key={`extract-${i}`} variant="amber"><AlertDescription>{warning}</AlertDescription></Alert>)}
+        {(bill.document.flags??[]).map((flag,i)=><Alert key={i} variant={flag.severity==="high"||flag.severity==="critical"?"destructive":"amber"}><AlertTriangle className="h-4 w-4"/><AlertTitle>{flag.flag_type.replaceAll("_"," ")}</AlertTitle><AlertDescription>{flag.message}<dl className="mt-2 grid gap-1 text-xs">{Object.entries(flag.details).filter(([key,value])=>key in evidenceLabels&&(typeof value==="string"||typeof value==="number")).map(([key,value])=><div key={key} className="flex flex-wrap gap-2"><dt>{evidenceLabels[key]}:</dt><dd className="font-semibold">{String(value)}</dd></div>)}</dl></AlertDescription></Alert>)}
+        {bill.document.cost_uncertain?<p className="text-sm text-amber-900">{bill.document.cost_note||"Purchase cost remains uncertain; confirmation does not assume a refund or receipt of missing goods."}</p>:null}
+        <Button type="button" disabled={busy||!dirty} onClick={()=>void save()}><RefreshCw className="h-4 w-4"/>{busy?"Saving…":"Save reviewed bill"}</Button>
+      </CardContent></Card>
+      <Card className="border-emerald-200"><CardHeader><CardTitle className="text-lg">Verify delivery and confirm purchase</CardTitle></CardHeader><CardContent className="space-y-4">
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={physical} onChange={e=>setPhysical(e.target.checked)} className="mt-1"/>I physically counted the delivery and verified the quantities entered above.</label>
+        <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={allReceived} onChange={e=>setAllReceived(e.target.checked)} className="mt-1"/>For lines still left blank, all billed units were received. Preserve quantities already entered.</label>
+        {financial?<label className="flex items-start gap-3 text-sm text-amber-950"><input type="checkbox" checked={ack} onChange={e=>setAck(e.target.checked)} className="mt-1"/>I acknowledge the displayed financial warnings and unresolved shortages or cost uncertainty.</label>:null}
+        <Button type="button" size="lg" disabled={busy||dirty||!physical||(financial&&!ack)} onClick={()=>void confirm()}><CheckCircle2 className="h-4 w-4"/>{busy?"Processing…":"Confirm purchase and update stock"}</Button>
+      </CardContent></Card>
+    </fieldset>
+    {immutable?<Alert variant="emerald"><CheckCircle2 className="h-4 w-4"/><AlertTitle>Purchase confirmed</AlertTitle><AlertDescription>Actual received stock was recorded. This confirmed bill cannot be edited or applied again.</AlertDescription></Alert>:null}
+  </div>;
 }

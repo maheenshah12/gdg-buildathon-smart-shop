@@ -1,511 +1,155 @@
-# 🏪 SmartShop — Your AI-Powered Business Employee
+# SmartShop
 
-<p align="center">
+SmartShop helps small shopkeepers in Pakistan keep track of sales, stock and supplier bills. Speak or type in Urdu, Roman Urdu or English, or upload a bill instead of entering every item by hand.
 
-**An All-in-One Voice & Vision AI Business Assistant for Small Shopkeepers and Local Suppliers in Pakistan.**
+Built for the DevFest Pakistan 2026 Buildathon.
 
-Making everyday business operations simpler through AI-powered voice, text, and image interactions.
+## What you can do
 
-**Built for DevFest Pakistan 2026 Buildathon — GDG Live Pakistan**
+- **Record sales and manage stock.** Say “Do kilo cheeni bechi hai” to record a sale, add a delivery to stock, correct a quantity or check what is running low. SmartShop asks for clarification when a product or instruction is unclear.
+- **Review supplier bills.** Upload a photo, check the extracted details, match products and enter the quantities you actually received. Stock changes only after you review and confirm the bill.
+- **Spot purchasing issues.** See price increases, calculation errors, possible overpricing and verified short deliveries, with the figures behind each warning. These are issues to review with a supplier; the app does not assume fraud or a refund.
+- **Understand your sales.** View sales history, daily revenue and stock levels. Revenue is shown separately from estimated profit, which depends on the purchase costs available.
+- **Compare suppliers and plan purchases.** Compare equivalent products using recorded purchase prices, then get reorder suggestions based on sales history, current stock and safety stock. Prices are historical, and suggestions do not place orders.
 
-</p>
+The mobile-friendly dashboard supports Urdu and right-to-left text. Its production views use saved backend records. The demo shop contains clearly labelled synthetic data; actions taken in that shop still make real changes to its records. Development preview data is kept separate.
 
----
+Amounts use PKR, business dates follow Asia/Karachi and timestamps are stored in UTC.
 
-## 🌟 Overview
+## Try it
 
-SmartShop is an AI-powered business management platform designed to help small shopkeepers and local suppliers in Pakistan manage their daily business operations more efficiently.
+| Resource | Link |
+|---|---|
+| Frontend | [smartshop-livid.vercel.app](https://smartshop-livid.vercel.app/) |
+| Backend | [Cloud Run service](https://smart-shop-backend-658293569276.asia-south1.run.app) |
+| API explorer | [Swagger UI](https://smart-shop-backend-658293569276.asia-south1.run.app/docs) |
+| Repository | [maheenshah12/gdg-buildathon-smart-shop](https://github.com/maheenshah12/gdg-buildathon-smart-shop) |
 
-It aims to transform traditional manual business management into an intelligent, conversational experience.
+The backend is deployed, and the integrated frontend has been tested locally against it. The public Vercel site still serves the previous frontend until this branch is manually published and Vercel completes its deployment. [Manual publishing](MANUAL_PUBLISHING.md) covers that handover.
 
-Instead of manually tracking sales, inventory, supplier bills, purchases, and stock requirements, shopkeepers can interact with their AI business employee using natural language, voice, and images.
+## How it works
 
-SmartShop is designed to understand:
-
-- English
-- Roman Urdu
-- Urdu
-
-Our goal is to make modern AI technology accessible to everyday businesses without requiring technical knowledge.
-
-## 🚨 The Problem
-
-Small businesses and local shops often depend on manual registers, spreadsheets, calculators, and memory to manage daily operations.
-
-This creates several challenges:
-
-- Manual sales and inventory tracking.
-- Difficulty identifying low-stock products.
-- Time-consuming supplier bill management.
-- Limited visibility into supplier price differences.
-- Unexpected stock shortages.
-- Poor purchasing and cash-flow decisions.
-- Language barriers in traditional business software.
-- Lack of accessible business analytics.
-
-Small shopkeepers need an intelligent assistant that understands their everyday language and helps them make better business decisions.
-
-## 💡 Our Solution
-
-SmartShop acts as an AI-powered digital business employee.
-
-Shopkeepers can communicate naturally through voice, text, or images. The AI system is designed to interpret business instructions, access relevant business information, and assist with operational workflows.
-
-### Example Conversation
-
-**Shopkeeper:**
-
-"Aaj 15 kilo cheeni sale hui aur 5 kilo stock mein reh gayi."
-
-**SmartShop — Intended AI Workflow:**
-
-1. Understand the shopkeeper's instruction.
-2. Identify the product and sales information.
-3. Calculate the updated stock.
-4. Record the business transaction.
-5. Check whether restocking is required.
-6. Provide a purchase recommendation.
-
-*This illustrates the intended integrated AI workflow. Live backend transaction processing is still pending integration.*
-
----
-
-## ✨ Core Features
-
-### 🎙️ 1. Voice & Text AI Business Assistant
-
-- Natural-language business interaction.
-- Voice and text-based communication.
-- Designed for Urdu, Roman Urdu, and English.
-- AI-powered business assistance.
-- Function/tool calling for business operations.
-
-### 📦 2. Smart Inventory Management
-
-- Product and stock overview.
-- Inventory monitoring.
-- Low-stock awareness.
-- Stock-based recommendations.
-- Inventory updates through business workflows.
-
-### 💰 3. Sales Management & Analytics
-
-- Sales overview.
-- Daily business summaries.
-- Revenue information.
-- Business performance insights.
-- Sales history.
-
-### 🧾 4. Intelligent Supplier Bill Processing
-
-- Supplier bill upload.
-- Image-based bill information extraction.
-- Editable bill review.
-- Quantity and pricing discrepancy detection.
-- Physical quantity verification before stock updates.
-
-### 🤝 5. Supplier Intelligence
-
-- Supplier price comparison.
-- Purchase history analysis.
-- Price difference detection.
-- Short-delivery identification.
-- Supplier purchasing insights.
-
-### 🔄 6. Smart Reordering
-
-- Stock-aware reorder recommendations.
-- Cash-conscious purchasing suggestions.
-- Inventory-based purchasing assistance.
-- Better purchasing decisions.
-
-### 🔐 7. Secure Authentication
-
-- Supabase authentication.
-- Protected dashboard routes.
-- Persistent authentication sessions.
-- Authenticated backend request architecture.
-
----
-
-## 🏗️ System Architecture
-
-SmartShop follows a full-stack architecture consisting of a responsive web application, an AI-powered backend, and a centralized business database.
+Gemini handles language, audio transcription and bill extraction, then selects from the tools provided by the backend. Python services validate the request and calculate the result. PostgreSQL saves related changes in one transaction, so a failed sale cannot leave inventory partly updated.
 
 ```mermaid
-flowchart TD
-    A["Shopkeeper"] --> B["SmartShop Web Application"]
-
-    B --> C["Next.js Frontend"]
-    C --> D["Supabase Authentication"]
-    C --> E["FastAPI Backend"]
-
-    E --> F["Gemini AI Agent"]
-    E --> G["Business Logic Layer"]
-    E --> H["Supabase PostgreSQL"]
-
-    F --> G
-
-    G --> I["Voice Processing"]
-    G --> J["Chat Processing"]
-    G --> K["Bill Processing"]
-    G --> L["Inventory Management"]
-    G --> M["Sales Management"]
-    G --> N["Supplier Comparison"]
-    G --> O["Smart Reordering"]
-
-    I --> P["Business Results"]
-    J --> P
-    K --> P
-    L --> P
-    M --> P
-    N --> P
-    O --> P
-
-    P --> B
+flowchart LR
+    User[Shopkeeper] --> Frontend[Next.js on Vercel]
+    Frontend --> Auth[Supabase Auth]
+    Frontend -->|Access token| API[FastAPI on Cloud Run]
+    API --> Gemini[Gemini Developer API]
+    Gemini --> Tools[Business tools]
+    API --> Services[Python services]
+    Tools --> Services
+    Services --> DB[Supabase PostgreSQL transactions]
 ```
 
-*This represents the intended full-stack architecture. Backend integration is currently in progress.*
-
-## 🔄 How SmartShop Works
-
-### Step 1 — User Interaction
-
-The shopkeeper sends a voice instruction, text message, or supplier bill image.
-
-### Step 2 — AI Understanding
-
-The FastAPI backend is designed to communicate with the Gemini AI model to understand the request and identify the required business operation.
-
-### Step 3 — Function Calling
-
-The AI agent selects the appropriate business operation through function/tool calling.
-
-### Step 4 — Database Operations
-
-The backend validates the operation and interacts with Supabase PostgreSQL.
-
-### Step 5 — Results
-
-The application presents the relevant business information, calculations, recommendations, or confirmation requests to the shopkeeper.
-
----
-
-## 🛠️ Technology Stack
-
-| Category | Technology |
+| Part | Built with |
 |---|---|
-| Frontend Framework | Next.js |
-| UI Library | React |
-| Programming Language | TypeScript |
-| Styling | Tailwind CSS |
-| UI Icons | Lucide React |
-| Charts | Recharts |
-| Authentication | Supabase Auth |
-| Backend Framework | Python FastAPI |
-| AI Model | Google Gemini |
-| AI Integration | Gemini Function/Tool Calling |
-| Database | Supabase PostgreSQL |
-| Backend Deployment | Google Cloud Run |
-| Frontend Deployment | Vercel |
-| Version Control | Git & GitHub |
+| Frontend | Next.js 16.5, React 19, TypeScript, Tailwind CSS, shadcn-style components, Lucide and Recharts |
+| Backend | Python 3.12, FastAPI, Pydantic and the Google Gen AI SDK |
+| AI model | Gemini Developer API, `gemini-3.5-flash-lite` |
+| Authentication and database | Supabase Auth and hosted PostgreSQL |
+| Hosting | Vercel for the frontend; Google Cloud Run and remote Cloud Build for the backend |
 
----
+The model can call only the supplied business tools. It has no access to arbitrary SQL, shell commands, network requests or another shop's records. Sales and confirmed purchases use database transactions, protect against negative stock and handle repeated requests without duplicating a transaction.
 
-## 📁 Project Structure
-
-SmartShop is maintained as a unified full-stack repository.
-
-### Proposed Repository Architecture
-
-The frontend structure represents the implemented application. The backend structure below is a proposed organization based on the shared technical requirements and should be reconciled with the actual backend implementation by the backend developer.
+### Project layout
 
 ```text
-gdg-buildathon-smart-shop/
-│
-├── README.md
-├── AGENTS.md
-├── .gitignore
-│
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── app/
-│   │   ├── components/
-│   │   ├── contexts/
-│   │   ├── lib/
-│   │   └── ...
-│   │
-│   ├── .env.example
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── next.config.ts
-│   └── README.md
-│
-└── backend/
-    ├── app/
-    │   ├── main.py
-    │   │
-    │   ├── api/
-    │   │   └── routes/
-    │   │       ├── voice.py
-    │   │       ├── chat.py
-    │   │       ├── bill.py
-    │   │       ├── stock.py
-    │   │       ├── sales.py
-    │   │       ├── suppliers.py
-    │   │       └── reorder.py
-    │   │
-    │   ├── core/
-    │   │   ├── config.py
-    │   │   └── security.py
-    │   │
-    │   ├── services/
-    │   │   ├── ai_service.py
-    │   │   ├── voice_service.py
-    │   │   ├── bill_service.py
-    │   │   ├── inventory_service.py
-    │   │   ├── sales_service.py
-    │   │   ├── supplier_service.py
-    │   │   └── reorder_service.py
-    │   │
-    │   ├── database/
-    │   │   └── supabase.py
-    │   │
-    │   └── models/
-    │
-    ├── tests/
-    ├── .env.example
-    ├── requirements.txt
-    ├── Dockerfile
-    ├── API_CONTRACT.md
-    └── README.md
+frontend/
+  src/app/             Pages and layouts
+  src/components/      Dashboard, assistant, bills and reports
+  src/lib/api/         Authenticated API client
+  src/lib/adapters/    Backend data adapters and separate development previews
+  tests/               Financial calculations and bill review tests
+backend/
+  app/                 Routes, agent, services, schemas and utilities
+  supabase/migrations/ Database schema and functions
+  scripts/             Setup and verification scripts
+  tests/               Automated and opt-in integration tests
+  API_CONTRACT.md      Endpoints, requests and responses
+  DEPLOYMENT.md        Cloud Run setup and commands
 ```
 
-**Note:** This is a suggested backend layout, not a verified listing of existing files. The backend developer should update it to match the actual implementation.
+## Run locally
 
----
-
-## 🗄️ Database Architecture
-
-SmartShop uses Supabase PostgreSQL as its planned centralized business database.
-
-The shared project requirements identify these main tables:
-
-| Table | Purpose |
-|---|---|
-| `shops` | Shop and business information |
-| `products` | Product information |
-| `stock` | Inventory records |
-| `sales` | Sales transactions |
-| `suppliers` | Supplier information |
-| `bills` | Supplier bill records |
-| `bill_items` | Individual bill products |
-| `price_history` | Historical supplier prices |
-
-The database is designed to support business-specific records and authenticated access.
-
-Database access policies, validation, and transaction safeguards must be enforced by the backend and Supabase Row Level Security policies.
-
----
-
-## 🔌 Backend API Reference
-
-The planned FastAPI backend exposes the following endpoints:
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/voice` | Voice-based business interaction |
-| POST | `/chat` | Text-based AI conversation |
-| POST | `/bill` | Supplier bill processing |
-| GET | `/stock` | Retrieve inventory information |
-| GET | `/sales` | Retrieve sales information |
-| GET | `/suppliers/compare` | Compare supplier prices |
-| GET | `/reorder` | Retrieve reorder recommendations |
-
-### Authentication
-
-Business API requests require a valid Supabase access token.
-
-```http
-Authorization: Bearer <supabase_access_token>
-```
-
-The backend is responsible for validating the token and enforcing business-level authorization.
-
-### API Documentation
-
-Exact request schemas, response formats, file upload fields, and bill-confirmation workflows will be documented in:
-
-`backend/API_CONTRACT.md`
-
-*These endpoints describe the agreed integration plan. They are not represented as currently deployed or fully operational.*
-
----
-
-## 🔒 Security & Data Integrity
-
-SmartShop is designed around secure and reliable business operations.
-
-Planned safeguards include:
-
-- Supabase-based user authentication.
-- Backend JWT verification.
-- Row Level Security for business data.
-- Server-side protection of secret credentials.
-- Input validation before database operations.
-- Prevention of duplicate transactions.
-- Atomic business updates.
-- Prevention of negative inventory.
-- Bill review and confirmation before stock changes.
-- Physical quantity verification for received goods.
-
-The frontend must never expose Supabase service-role credentials or Gemini API secrets.
-
----
-
-## 🚀 Deployment
+Local development does not need Docker Desktop or a local language model. The frontend was tested with Node.js 24; the backend uses Python 3.12.
 
 ### Frontend
 
-The SmartShop frontend is deployed through Vercel.
+From the integrated checkout, run:
 
-**Live Application:**
+```powershell
+cd D:\gdg-buildathon-smart-shop-integrated\frontend
+npm.cmd ci
+npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
+```
 
-https://smartshop-livid.vercel.app
+Open [localhost:3000](http://127.0.0.1:3000). The defaults in `frontend/src/lib/public-config.ts` connect to the deployed backend and its matching Supabase project. This setup needs no new Vercel environment variables.
+
+To use a local backend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` before starting the frontend. For a different Supabase project, supply the matching public Supabase settings as described in the [frontend README](frontend/README.md). Production ignores HTTP and localhost backend overrides; the default Cloud Run URL stays paired with its Supabase project. The previous Vercel build used a different project, and accounts have not been migrated between them.
+
+During development, requests go through a same-origin proxy with a 130-second timeout. Production browsers connect directly to Cloud Run, where CORS allows the configured frontend origin and requests have a 120-second limit.
 
 ### Backend
 
-The backend is planned for deployment on Google Cloud Run.
+The existing local installation and private credentials remain in the original backend folder:
 
-The production backend URL will be added after deployment and integration.
-
----
-
-## ⚙️ Local Development Setup
-
-### Prerequisites
-
-- Node.js and npm.
-- Python.
-- Git.
-- A Supabase project.
-- Google Gemini API access for backend development.
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/maheenshah12/gdg-buildathon-smart-shop.git
-
-cd gdg-buildathon-smart-shop
+```powershell
+cd D:\gdg-buildathon-smart-shop\backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-### 2. Configure the Frontend
+Open [local API docs](http://127.0.0.1:8000/docs) or [health](http://127.0.0.1:8000/health). For a fresh installation, follow the [backend README](backend/README.md), including dependency installation and environment setup. Copy `.env.example` only if `.env` does not already exist.
 
-```bash
-cd frontend
-npm install
+The existing hosted database already has all four migrations and demo data. Keep those records as they are; setup does not require rerunning migrations, reseeding or resetting inventory.
+
+The existing demo login is saved privately at `D:\gdg-buildathon-smart-shop\backend\.local\demo_account.json`. Passwords, tokens, recordings, virtual environments and cloud credentials belong outside the published checkout.
+
+## API and data protection
+
+The main endpoints are `/voice`, `/chat`, `/bill`, `/stock`, `/sales`, `/suppliers/compare` and `/reorder`, without an extra prefix. The [API contract](backend/API_CONTRACT.md) documents authentication, supporting endpoints, multipart fields, bill review, response schemas and errors.
+
+Every business request needs a Supabase bearer token. The backend verifies the user and derives shop ownership, with row-level security providing database protection. The frontend sends business changes through FastAPI. Only the API URL, Supabase URL and publishable key belong in frontend configuration; Gemini and Supabase secret keys stay on the backend in Secret Manager.
+
+Money and quantities use Decimal/NUMERIC arithmetic and are returned as decimal strings. Clients keep the same idempotency key when retrying an action. Bill confirmation adds received quantities, preserves reported shortages and requires acknowledgment of unresolved financial warnings. Unknown costs remain explicit.
+
+## Tests
+
+Run the frontend checks with:
+
+```powershell
+cd D:\gdg-buildathon-smart-shop-integrated\frontend
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
 ```
 
-Create a `.env.local` file in the `frontend/` directory:
+Backend test commands and opt-in integration settings are in the [backend README](backend/README.md). The latest recorded verification results are:
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
-```
-
-Start the frontend:
-
-```bash
-npm run dev
-```
-
-Open:
-
-http://localhost:3000
-
-### 3. Configure the Backend
-
-After the backend implementation is available:
-
-```bash
-cd backend
-```
-
-Create and activate a Python virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-Windows CMD:
-
-```cmd
-.venv\Scripts\activate
-```
-
-Install backend dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-Configure the backend environment variables according to the backend developer's `.env.example`.
-
-Start the FastAPI application using the actual entry point configured by the backend developer.
-
-*The backend startup command and environment variable names should be finalized against the implemented backend files.*
----
-
-## 📊 Project Development Status
-
-| Component | Status |
+| Check | Result |
 |---|---|
-| Next.js frontend | Completed |
-| Responsive dashboard | Completed |
-| English, Roman Urdu, Urdu interface | Implemented |
-| Supabase authentication | Implemented |
-| Protected dashboard routes | Implemented |
-| Synthetic demo workflows | Implemented |
-| Vercel frontend deployment | Live |
-| FastAPI backend integration | Pending |
-| Gemini AI business workflows | Pending integration |
-| Live bill processing | Pending integration |
-| Live inventory and sales operations | Pending integration |
-| Supplier intelligence | Pending integration |
-| Production backend deployment | Pending |
+| Frontend TypeScript, lint and production build | Passed |
+| Frontend regression tests | 8 passed |
+| Selected backend regression tests | 93 passed, including 15 against an isolated PostgreSQL database |
+| Deployed API checks | 25 passed using Cloud Run, Gemini and hosted Supabase |
+| Browser workflow checks | 26 passed across authentication, voice, bills, stock, sales, validation, retries and Urdu/RTL behaviour |
 
-**Important:** The current live frontend uses synthetic demo data, clearly labeled as demo preview data. Backend-powered business transactions are not yet connected.
+Routine backend tests use mocked external integrations; the deployed API checks use real services. Seed and opt-in live tests were excluded from the backend regression command. One browser test deliberately interrupted a request to check that a retry kept its original key; the successful retry reached the real backend.
 
----
+Voice testing replayed a genuine Urdu recording through a virtual microphone and the browser's recorder. Physical microphone permissions, wider dialect and background-noise coverage, and production load remain untested. Signup validation was checked without creating another account; email delivery and confirmation still need a dashboard check. Earlier live integration results are retained separately from this verification run.
 
-## 🔮 Future Roadmap
+See the [frontend test record](frontend/VERIFICATION.json), [deployed API results](backend/PRODUCTION_VERIFICATION.json), [backend implementation status](backend/IMPLEMENTATION_STATUS.md) and [repository audit](REPOSITORY_AUDIT.json) for the full details.
 
-- Fully integrated voice-first AI business employee.
-- Real-time Urdu and multilingual voice processing.
-- Automated supplier invoice extraction.
-- Intelligent inventory forecasting.
-- Supplier price and short-delivery detection.
-- Cash-aware purchasing recommendations.
-- Business performance analytics.
-- Production-ready full-stack deployment.
+## Deployment and running costs
+
+Cloud Run runs in `asia-south1` with 1 vCPU, 512 MiB memory, request-based billing, zero minimum instances and a maximum of two instances. Four Secret Manager versions are pinned in the service configuration. The build excludes local environments, recordings, dependencies, tests and private artifacts; it uses remote Cloud Build rather than a local Docker engine.
+
+The [deployment guide](backend/DEPLOYMENT.md) contains the commands and required configuration. [Deployment status](DEPLOYMENT_STATUS.md) and the [cloud resource record](backend/CLOUD_RESOURCE_EVIDENCE.json) describe what was deployed. Public frontend verification follows manual publication; email confirmation URLs and delivery also need the checks in [the handover](MANUAL_PUBLISHING.md).
+
+The supplied USD 5 event credit has a stated expiry of **December 4, 2026 at 08:50 PKT**. The event billing association was verified, but the remaining balance and actual charges were not independently checked in Billing Reports. Instance limits do not cap spending, and stored images, secrets, source files and usage can remain chargeable after the credit expires. The handover includes monitoring and optional service-disable commands; nothing is automatically disabled or deleted. Google AI Plus does not itself provide Gemini API quota or Cloud credits.
 
 ---
 
-## 🎯 Our Vision
-
-We believe every small shopkeeper deserves access to intelligent business technology.
-
-SmartShop aims to reduce manual work, simplify daily operations, and help local businesses make smarter decisions through accessible AI.
-
-**SmartShop — Less Manual Work. Smarter Business. Better Decisions.**
-
----
-
-<p align="center">
-
-**Developed for DevFest Pakistan 2026 Buildathon**
-
-*GDG Live Pakistan*
-
-</p>
+Less manual work. Smarter business. Better decisions.

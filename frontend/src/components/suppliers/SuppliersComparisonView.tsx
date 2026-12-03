@@ -1,5 +1,10 @@
 "use client";
 
+import { loadSuppliers } from "@/lib/adapters/liveAdapters";
+import { useBackendData } from "@/lib/use-backend-data";
+import { BackendState } from "@/components/shared/BackendState";
+
+
 import { useMemo, useState } from "react";
 import { Award, Info, Scale } from "lucide-react";
 import {
@@ -12,7 +17,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AwaitingBackendNotice } from "@/components/shared/AwaitingBackendNotice";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +27,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getSupplierCompareDemoAdapter } from "@/lib/adapters/previewAdapters";
 import { formatPkr } from "@/lib/formatters";
 import { useI18n } from "@/lib/i18n/context";
 import { useIsClient } from "@/lib/use-is-client";
@@ -33,8 +36,8 @@ const SUPPLIER_COLORS = ["#059669", "#0284C7", "#D97706"];
 export function SuppliersComparisonView() {
   const { config, t } = useI18n();
   const isClient = useIsClient();
-  const envelope = useMemo(() => getSupplierCompareDemoAdapter(), []);
-  const rows = envelope.data;
+  const state=useBackendData(loadSuppliers);
+  const rows=useMemo(()=>state.data?.rows ?? [],[state.data]);
 
   const [selectedItem, setSelectedItem] = useState<string>("all");
 
@@ -66,12 +69,14 @@ export function SuppliersComparisonView() {
           (r) => r.itemName === product && r.supplierName === supplier
         );
         if (match) {
-          entry[supplier] = match.recordedAvgPricePkr;
+          entry[supplier] = Number(match.recordedAvgPricePkr); // Chart position only; displayed rates retain strings.
         }
       }
       return entry;
     });
   }, [productNames, rows, selectedItem, supplierNames]);
+
+  if (!state.data) return <BackendState loading={state.loading} error={state.error} onRetry={state.reload} />;
 
   return (
     <div className="space-y-6">
@@ -86,7 +91,7 @@ export function SuppliersComparisonView() {
         </div>
         <Badge variant="emerald" className="w-fit gap-1.5 px-3 py-1">
           <Scale className="h-3.5 w-3.5" />
-          <span>GET /suppliers/compare</span>
+          <span>Historical purchases</span>
         </Badge>
       </div>
 
@@ -95,7 +100,7 @@ export function SuppliersComparisonView() {
         <Info className="h-4 w-4" />
         <AlertTitle>{t.home.demoTag}</AlertTitle>
         <AlertDescription className="font-medium">
-          {t.disclaimers.historicalPrices}
+          {t.disclaimers.historicalPrices} {state.data?.limitation} {state.data?.bestSupplier ? `Common-basket historical supplier: ${state.data.bestSupplier}; observed savings ${formatPkr(state.data.savings)}.` : "No overall winner without a common basket."}
         </AlertDescription>
       </Alert>
 
@@ -305,11 +310,6 @@ export function SuppliersComparisonView() {
           </div>
         </CardContent>
       </Card>
-
-      <AwaitingBackendNotice
-        endpoint="GET /suppliers/compare"
-        description="Monthly historical supplier averages from recorded bills will replace these synthetic demo comparisons once backend/API_CONTRACT.md is finalized."
-      />
     </div>
   );
 }

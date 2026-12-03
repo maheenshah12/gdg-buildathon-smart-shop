@@ -1,0 +1,101 @@
+{
+  "files": [
+    {
+      "file": ".dockerignore",
+      "sha256": "37b3524d294435ea3d514988dbea833cc295626fa80b7718440ab54e14da012d"
+    },
+    {
+      "file": ".gcloudignore",
+      "sha256": "32cad8760444de482c19d7202a4243d14f6b749db2a7ddd788dd708aae89bf5e"
+    },
+    {
+      "file": "Dockerfile",
+      "sha256": "25ff7a3b5b6357ec0fa685f28d4546579a122a3376e4af72a1af5be74bee9f8f"
+    },
+    {
+      "file": "requirements.txt",
+      "sha256": "a9939b574b4b455cc6ab538d327a9f0ee7f548ee7fae2176f5338ddfc68b94a6"
+    },
+    {
+      "file": "app/config.py",
+      "sha256": "95a2007fc39cd31270b7adf0bcf9818d8441f2f63f64e05e5fabad1292dee5da"
+    },
+    {
+      "file": "app/database.py",
+      "sha256": "2514a648c3eacaaf59e34c8b99e50da7a8896f9e0fe5637bc1f07e250fba5f11"
+    },
+    {
+      "file": "app/dependencies.py",
+      "sha256": "d52ea8dd7ecaff4f3ab209215dcbea0c19c145f810b101dc3f28d31548e9b817"
+    },
+    {
+      "file": "app/main.py",
+      "sha256": "d001582414532f77965193fbeef437a9bfe3534a4de1c4e003a3bc1ed097d983"
+    },
+    {
+      "file": "app/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "app/agents/gemini.py",
+      "sha256": "102d1258f58742d1dfc49cb5942514889ad70b3797a17679b2cc271e6a75dc9a"
+    },
+    {
+      "file": "app/agents/orchestrator.py",
+      "sha256": "c98d9ac5a5c726b669c37fe20e4b52da9552452304aeb089de697b26d4314f34"
+    },
+    {
+      "file": "app/agents/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "app/routes/api.py",
+      "sha256": "44fdcf75035e778b5334ae693c57d709e4488c40e895bceae46c25c62b5ede91"
+    },
+    {
+      "file": "app/routes/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "app/schemas/models.py",
+      "sha256": "307d0f825a54f3ee3263fe8f3ce32a0f4302ca8296458385fe26f87fd090cab0"
+    },
+    {
+      "file": "app/schemas/responses.py",
+      "sha256": "ed7652b60f007f07bcbb9955b4456316387e6d5864ef66e9b34d5e3f0983a24b"
+    },
+    {
+      "file": "app/schemas/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "app/services/bills.py",
+      "sha256": "dfe84ef099f289180d0d1c8510080f0c79f8744ed64ff6e1e247fe0a44ac1d9c"
+    },
+    {
+      "file": "app/services/inventory.py",
+      "sha256": "be11091619ecb57f3edb2487213d078395b6f76f8b264bfe5ccb0e694e94dcc8"
+    },
+    {
+      "file": "app/services/reports.py",
+      "sha256": "252e36e6535c65146a184bd7a1ae7aad6bddc4cbae12d1e4f0044073f42919c5"
+    },
+    {
+      "file": "app/services/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "app/utils/core.py",
+      "sha256": "50c13d8d9f71c2272940c169ea33c9d4a7f6dd3fcf5c5af6363755d806471e18"
+    },
+    {
+      "file": "app/utils/media.py",
+      "sha256": "718354230c98b8d8d45d635928d147a20e26137c4c33fa0d688ba2019b09d13c"
+    },
+    {
+      "file": "app/utils/__init__.py",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ],
+  "matches_integrated_and_original_source": true
+}

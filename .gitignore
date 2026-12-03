@@ -37,3 +37,12 @@ uploads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Private verification, CLI authentication, recordings and credentials
+.local/
+credentials*.json
+*service-account*.json
+application_default_credentials.json
+*.log
+.coverage
+htmlcov/

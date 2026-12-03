@@ -1,0 +1,98 @@
+{
+  "verified_date_asia_karachi": "2026-12-03",
+  "model": "gemini-3.5-flash-lite",
+  "real_gemini_and_hosted_supabase": true,
+  "mocked": false,
+  "genuine_user_audio": true,
+  "cases": [
+    {
+      "file": "rec_1.ogg",
+      "sha256": "ff88256b3c12f69e1969902ab6bd2b8af522f9610fbe370c4714d88f88a77e2a",
+      "seconds": "2.966500",
+      "codec": "opus",
+      "expected_command": "Do kilo cheeni bechi hai",
+      "action": "record_sale",
+      "http_status": 200,
+      "passed": true,
+      "semantic_match_to_user_reference": true,
+      "urdu_script": true,
+      "stock_delta": {
+        "<redacted-record-001>": "-2.0000"
+      },
+      "retry_verified": true,
+      "new_sale_count": 1,
+      "new_sale_revenue": "360.00"
+    },
+    {
+      "file": "rec_2.ogg",
+      "sha256": "e84527337bfde9fae94313fce0090ac1101c1985d3b7a6984af99df16054e934",
+      "seconds": "3.346500",
+      "codec": "opus",
+      "expected_command": "Paanch kilo chawal stock mein add karo",
+      "action": "update_stock",
+      "http_status": 200,
+      "passed": true,
+      "semantic_match_to_user_reference": true,
+      "urdu_script": true,
+      "stock_delta": {
+        "<redacted-record-002>": "5.0000"
+      },
+      "retry_verified": true,
+      "new_sale_count": 0,
+      "new_sale_revenue": "0"
+    },
+    {
+      "file": "rec_3.ogg",
+      "sha256": "af754925fb53f3a9cb22a1da06035e14df5628786d8fc8af939bf5aac754cb73",
+      "seconds": "3.646500",
+      "codec": "opus",
+      "expected_command": "Cheeni ka kitna stock baqi hai?",
+      "action": "get_stock",
+      "http_status": 200,
+      "passed": true,
+      "semantic_match_to_user_reference": true,
+      "urdu_script": true,
+      "stock_delta": {},
+      "retry_verified": null,
+      "new_sale_count": 0,
+      "new_sale_revenue": "0"
+    },
+    {
+      "file": "rec_4.ogg",
+      "sha256": "3ffd75ba7f0ccb9ae9bd4f9c3faeca5d81206f529e7b7ed86246900db3b677ab",
+      "seconds": "3.046500",
+      "codec": "opus",
+      "expected_command": "Aaj kitne ki sale hui hai?",
+      "action": "get_sales",
+      "http_status": 200,
+      "passed": true,
+      "semantic_match_to_user_reference": true,
+      "urdu_script": true,
+      "stock_delta": {},
+      "retry_verified": null,
+      "new_sale_count": 0,
+      "new_sale_revenue": "0"
+    },
+    {
+      "file": "rec_5.ogg",
+      "sha256": "a2e2e6cc95bfee5259cef2f8d824f37a08ae505bc722fc6e11bea11b202efdaf",
+      "seconds": "3.446500",
+      "codec": "opus",
+      "expected_command": "Sabse sasta wholesaler konsa hai?",
+      "action": "compare_suppliers",
+      "http_status": 200,
+      "passed": true,
+      "semantic_match_to_user_reference": true,
+      "urdu_script": true,
+      "stock_delta": {},
+      "retry_verified": null,
+      "new_sale_count": 0,
+      "new_sale_revenue": "0"
+    }
+  ],
+  "passed": 5,
+  "accuracy_scope": "Semantic comparison to the five user-supplied Roman Urdu command references. Not a population accuracy benchmark or an independently measured word-error rate.",
+  "private_transcripts_and_responses": ".local/audio-tests/voice_results_scriptfix.json",
+  "test_mutation_disclosure": "Three intentional passes of the two mutation recordings: total 6 kg synthetic sugar test top-ups and 6 kg sales; rice increased by 15 kg. Idempotent request retries made no additional changes. No seed, reset, deletion, schema change or migration was performed.",
+  "publication_note": "Business record identifiers are replaced consistently with unique redacted labels; metrics and provenance are unchanged."
+}

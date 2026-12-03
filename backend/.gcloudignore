@@ -1,0 +1,15 @@
+# Minimum Cloud Build source context; no credentials, test media, SQL or local data.
+*
+!Dockerfile
+!.dockerignore
+!.gcloudignore
+!requirements.txt
+!app/
+!app/**
+**/__pycache__/
+**/*.py[cod]
+**/.env
+**/.env.*
+**/credentials*.json
+**/*service-account*.json
+**/*.log

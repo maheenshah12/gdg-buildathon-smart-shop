@@ -32,7 +32,7 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       demoBannerTitle: "Demo Preview Data — Backend Not Connected",
       demoBannerDescription:
         "Previewing UI layout with clearly labeled synthetic data. Live shop records and actions require backend API integration.",
-      awaitingBackendBadge: "Awaiting backend integration",
+      awaitingBackendBadge: "Connected shop",
       languageLabel: "Language",
       karachiTimeLabel: "PKT (Asia/Karachi)",
     },
@@ -113,7 +113,7 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       viewAllSales: "View sales",
       viewStock: "Check stock",
       reviewBills: "Review bills",
-      demoTag: "Demo Preview",
+      demoTag: "Recorded data",
     },
     assistant: {
       title: "Voice & Text AI Assistant",
@@ -223,18 +223,18 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       title: "Sales History & Summaries",
       subtitle: "Daily PKR revenue, product-wise breakdown, and Asia/Karachi transaction history.",
       todayRevenueLabel: "Today's Demo Sales",
-      weekRevenueLabel: "7-Day Demo Total",
+      weekRevenueLabel: "7-Day Revenue",
       transactionsCountLabel: "Shown Transactions",
       dateFilterLabel: "Business Date (Asia/Karachi)",
-      allDatesOption: "All Demo Dates",
+      allDatesOption: "Last 90 Days",
       chartTitle: "7-Day Sales Trend (PKR)",
-      chartSubtitle: "Synthetic preview totals by day",
+      chartSubtitle: "Recorded revenue by Karachi business date",
       breakdownTitle: "Product-wise Sales Breakdown",
-      breakdownSubtitle: "Demo revenue share across top-selling items",
+      breakdownSubtitle: "Recorded revenue share across products in the last 90 days",
       historyTitle: "Sales Ledger",
       historySubtitle: "Filtered by Asia/Karachi business date",
-      emptyDateTitle: "No demo sales on this Karachi date",
-      emptyDateDesc: "Select another business date or choose All Demo Dates.",
+      emptyDateTitle: "No recorded sales on this Karachi date",
+      emptyDateDesc: "Select another business date or show the last 90 days.",
     },
     suppliers: {
       title: "Wholesaler Price Comparison",
@@ -242,11 +242,11 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       itemFilterLabel: "Filter by Product",
       allItemsOption: "All Compared Products",
       chartTitle: "Recorded Price Comparison (PKR)",
-      chartSubtitle: "Historical average rates recorded from past bills",
+      chartSubtitle: "Latest observed rates from confirmed bills in the reporting period",
       tableTitle: "Monthly Supplier Comparison",
       tableSubtitle: "Lowest recorded historical rate highlighted per product",
       bestHistoricalBadge: "Best Historical Price",
-      recordedRateLabel: "Recorded Avg Rate",
+      recordedRateLabel: "Latest Observed Rate",
       monthLabel: "Period",
     },
   },
@@ -257,7 +257,7 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       demoBannerTitle: "Demo Preview Data — Backend Not Connected",
       demoBannerDescription:
         "Yeh sirf UI preview ke liye farzi demo data hai. Asli dukaan records ke liye backend API connect hona zaroori hai.",
-      awaitingBackendBadge: "Backend integration ka intezar hai",
+      awaitingBackendBadge: "Dukaan connected hai",
       languageLabel: "Zabaan",
       karachiTimeLabel: "PKT (Asia/Karachi)",
     },
@@ -338,7 +338,7 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       viewAllSales: "Bikri dekhein",
       viewStock: "Stock check karein",
       reviewBills: "Bills review karein",
-      demoTag: "Demo Preview",
+      demoTag: "Recorded data",
     },
     assistant: {
       title: "Awaaz aur Text AI Assistant",
@@ -453,12 +453,12 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       dateFilterLabel: "Karobari Tareekh (Asia/Karachi)",
       allDatesOption: "Tamam Demo Tareekhein",
       chartTitle: "7 Din ki Bikri ka Graph (PKR)",
-      chartSubtitle: "Rozana farzi demo preview hisaab",
+      chartSubtitle: "Rozana record shuda revenue",
       breakdownTitle: "Items ke Hisaab se Bikri",
-      breakdownSubtitle: "Zyada bikne wale items ka demo hissa",
+      breakdownSubtitle: "Record shuda bikri mein items ka hissa",
       historyTitle: "Bikri ki Tafseel",
       historySubtitle: "Asia/Karachi tareekh ke mutabiq filter",
-      emptyDateTitle: "Is Karachi tareekh par koi demo bikri nahi",
+      emptyDateTitle: "Is Karachi tareekh par koi record shuda bikri nahi",
       emptyDateDesc: "Koi aur tareekh chunein ya Tamam Demo Tareekhein dekhein.",
     },
     suppliers: {
@@ -467,7 +467,7 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       itemFilterLabel: "Item ke Mutabiq Filter",
       allItemsOption: "Tamam Items",
       chartTitle: "Record Shuda Qeematon ka Graph (PKR)",
-      chartSubtitle: "Pichle bills se record ausat rate",
+      chartSubtitle: "Tasdeeq shuda bills ke aakhri record rates",
       tableTitle: "Mahana Supplier Muqabla",
       tableSubtitle: "Har item ke liye sab se kam record shuda tareekhi rate",
       bestHistoricalBadge: "Sab se Kam Pichla Rate",
@@ -482,7 +482,7 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       demoBannerTitle: "Demo Preview Data — Backend Not Connected",
       demoBannerDescription:
         "یہ صرف اسکرین کا جائزہ لینے کے لیے فرضی ڈیمو ڈیٹا ہے۔ اصل دکان کے ریکارڈ کے لیے بیک اینڈ کا جڑنا ضروری ہے۔",
-      awaitingBackendBadge: "بیک اینڈ انضمام کا انتظار ہے",
+      awaitingBackendBadge: "دکان منسلک ہے",
       languageLabel: "زبان",
       karachiTimeLabel: "پاکستانی وقت (Asia/Karachi)",
     },
@@ -563,7 +563,7 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
       viewAllSales: "فروخت دیکھیں",
       viewStock: "اسٹاک دیکھیں",
       reviewBills: "بلز چیک کریں",
-      demoTag: "ڈیمو پری ویو",
+      demoTag: "محفوظ ریکارڈ",
     },
     assistant: {
       title: "آواز اور ٹیکسٹ اے آئی اسسٹنٹ",
@@ -701,3 +701,35 @@ export const DICTIONARIES: Record<AppLocale, TranslationDictionary> = {
     },
   },
 };
+
+// Connected business screens; synthetic fixtures remain development-only.
+DICTIONARIES.en.home.recentActivitySubtitle="Actual completed shop operations";
+DICTIONARIES.en.reorder.estTotalBudgetLabel="Known Estimated Reorder Cost";
+DICTIONARIES["ur-Latn"].home.demoTag="Record shuda data";
+DICTIONARIES["ur-Latn"].home.recentActivitySubtitle="Dukaan ke mukammal operations";
+DICTIONARIES.ur.home.recentActivitySubtitle="دکان کے مکمل شدہ کام";
+DICTIONARIES.ur.sales.chartSubtitle="کاروباری تاریخ کے مطابق محفوظ آمدنی";
+DICTIONARIES.ur.sales.breakdownSubtitle="مصنوعات کی محفوظ فروخت کا حصہ";
+DICTIONARIES.ur.suppliers.recordedRateLabel="تازہ ترین محفوظ نرخ";
+DICTIONARIES.ur.suppliers.chartSubtitle="تصدیق شدہ بلوں کے تازہ ترین محفوظ نرخ";
+DICTIONARIES.en.bills.extractBillButton="Extract bill";
+DICTIONARIES["ur-Latn"].bills.extractBillButton="Bill parho";
+DICTIONARIES.ur.bills.extractBillButton="بل پڑھیں";
+
+DICTIONARIES.en.sales.todayRevenueLabel="Today's Revenue";
+DICTIONARIES.en.sales.weekRevenueLabel="7-Day Revenue";
+DICTIONARIES.en.sales.allDatesOption="Last 90 Days";
+DICTIONARIES["ur-Latn"].sales.todayRevenueLabel="Aaj ki Aamdani";
+DICTIONARIES["ur-Latn"].sales.weekRevenueLabel="7 Din ki Aamdani";
+DICTIONARIES["ur-Latn"].sales.allDatesOption="Pichle 90 Din";
+DICTIONARIES["ur-Latn"].sales.emptyDateDesc="Koi aur tareekh chunein ya pichle 90 din dekhein.";
+DICTIONARIES.ur.sales.todayRevenueLabel="آج کی آمدنی";
+DICTIONARIES.ur.sales.weekRevenueLabel="سات دن کی آمدنی";
+DICTIONARIES.ur.sales.allDatesOption="گزشتہ ۹۰ دن";
+DICTIONARIES.ur.sales.emptyDateTitle="اس کاروباری تاریخ پر کوئی فروخت محفوظ نہیں";
+DICTIONARIES.ur.sales.emptyDateDesc="دوسری تاریخ منتخب کریں یا گزشتہ ۹۰ دن دیکھیں۔";
+DICTIONARIES.en.suppliers.tableTitle="Recorded Supplier Comparison";
+DICTIONARIES.en.suppliers.subtitle="Compare comparable recorded wholesale prices across suppliers.";
+DICTIONARIES.en.bills.subtitle="Upload a bill, correct the extraction and verify the actual delivery before confirmation.";
+DICTIONARIES["ur-Latn"].bills.subtitle="Bill parhein, tafseel durust karein aur stock mein shamil karne se pehle asli delivery check karein.";
+DICTIONARIES.ur.bills.subtitle="بل پڑھیں، تفصیل درست کریں اور اسٹاک میں شامل کرنے سے پہلے اصل ترسیل کی تصدیق کریں۔";

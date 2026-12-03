@@ -1,0 +1,123 @@
+{
+  "seed": {
+    "products": 25,
+    "bills": 30,
+    "confirmed_bills": 27,
+    "sales": 200,
+    "repeatable": true,
+    "movement_balances_consistent": true,
+    "verified_at_utc": "2026-12-01T19:51:19.257554+00:00"
+  },
+  "multilingual": {
+    "product_id": "<redacted-record-001>",
+    "events": [
+      {
+        "language": "en",
+        "action": "update_stock",
+        "remaining_stock": "20",
+        "retry_unchanged": true
+      },
+      {
+        "language": "en",
+        "action": "record_sale",
+        "remaining_stock": "17",
+        "retry_unchanged": true
+      },
+      {
+        "language": "roman_ur",
+        "action": "record_sale",
+        "remaining_stock": "15",
+        "retry_unchanged": true
+      },
+      {
+        "language": "ur",
+        "action": "record_sale",
+        "remaining_stock": "13",
+        "retry_unchanged": true
+      }
+    ],
+    "revenue_pkr": "1120",
+    "transactions": 3,
+    "hypothetical_no_write": true,
+    "reorder_expected": "50",
+    "reorder_actual": "50.000",
+    "verified_at_utc": "2026-12-01T19:51:19.257554+00:00"
+  },
+  "audio": {
+    "input": "synthetic Windows English TTS WAV",
+    "real_gemini_transcription": true,
+    "transcript": "Show my current stock. This is a stock query. Do not record a sale or change inventory.",
+    "action": "get_stock",
+    "no_stock_write": true,
+    "genuine_urdu_audio_tested": false,
+    "verified_at_utc": "2026-12-01T19:51:19.257554+00:00"
+  },
+  "security_constraints": {
+    "foreign_product_write_denied": true,
+    "wrong_owner_shop_denied": true,
+    "checks": [
+      {
+        "table": "stock",
+        "expected_sqlstate": "23503",
+        "actual_sqlstate": "23503"
+      },
+      {
+        "table": "stock",
+        "expected_sqlstate": "23505",
+        "actual_sqlstate": "23505"
+      },
+      {
+        "table": "sales",
+        "expected_sqlstate": "23514",
+        "actual_sqlstate": "23514"
+      },
+      {
+        "table": "stock_movements",
+        "expected_sqlstate": "23514",
+        "actual_sqlstate": "23514"
+      }
+    ],
+    "idempotency_passed": true,
+    "atomic_rollback_passed": true,
+    "verified_at_utc": "2026-12-01T19:51:19.257554+00:00"
+  },
+  "dashboard_math": {
+    "sales_rows": 220,
+    "revenue_pkr": "77600.00",
+    "full_range_aggregation_despite_page_size_one": true,
+    "seed_product_supplier_rates_verified": [
+      90,
+      100,
+      110
+    ],
+    "no_overall_winner_without_common_basket": true,
+    "common_product_count": 0,
+    "verified_at_utc": "2026-12-01T19:51:19.257554+00:00"
+  },
+  "bill": {
+    "bill_id": "<redacted-record-002>",
+    "real_gemini_image_extraction": true,
+    "stock_before_image": "20",
+    "stock_after_image": "20",
+    "stock_after_confirmation": "28",
+    "invoice_rate": "125",
+    "prior_rate": "100",
+    "price_increase_percent": "25",
+    "short_quantity": "2",
+    "short_value_pkr": "250",
+    "flag_types": [
+      "BILL_TOTAL_MISMATCH",
+      "POSSIBLE_OVERPRICING",
+      "PRICE_HIKE",
+      "SHORT_DELIVERY"
+    ],
+    "repeat_confirmation_unchanged": true,
+    "cross_tenant_get": 404,
+    "cheapest_rate": "90",
+    "savings_per_unit": "35",
+    "received_weighted_rate": "111.11",
+    "line_total_mismatch_verified": true,
+    "verified_at_utc": "2026-12-01T19:51:19.257554+00:00"
+  },
+  "publication_note": "Business record identifiers are replaced consistently with unique redacted labels; metrics and provenance are unchanged."
+}

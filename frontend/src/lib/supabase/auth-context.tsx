@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!active) return;
 
         if (userError && userError.status && userError.status >= 400 && userError.status < 500) {
-          await client.auth.signOut();
+          await client.auth.signOut({scope:"local"});
           if (!active) return;
           setSession(null);
           setIsLoading(false);
@@ -150,13 +150,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { data, error } = await client.auth.signUp({
         email,
         password,
-        options: shopName
-          ? {
-              data: {
-                shop_name: shopName,
-              },
-            }
-          : undefined,
+        options: {
+          data: shopName ? {shop_name:shopName} : {},
+          emailRedirectTo: `${window.location.origin}/`,
+        },
       });
 
       if (error) {
@@ -189,7 +186,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { ok: false, error: SUPABASE_MISSING_ERROR };
     }
 
-    const { error } = await client.auth.signOut();
+    const { error } = await client.auth.signOut({scope:"local"});
     if (error) {
       return { ok: false, error: error.message };
     }

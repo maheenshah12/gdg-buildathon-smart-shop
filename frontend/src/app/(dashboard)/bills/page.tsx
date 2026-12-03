@@ -1,4 +1,7 @@
 "use client";
+import {useState} from "react";
+import type {BillRecord} from "@/types/api";
+import {notifyDataChanged} from "@/lib/api/apiClient";
 
 import { FileSpreadsheet } from "lucide-react";
 import { BillReviewWorkspace } from "@/components/bills/BillReviewWorkspace";
@@ -8,6 +11,7 @@ import { useI18n } from "@/lib/i18n/context";
 
 export default function BillsPage() {
   const { t } = useI18n();
+  const [bill,setBill]=useState<BillRecord|null>(null);
 
   return (
     <div className="space-y-6">
@@ -22,12 +26,12 @@ export default function BillsPage() {
         </div>
         <Badge variant="emerald" className="w-fit gap-1.5 px-3 py-1">
           <FileSpreadsheet className="h-3.5 w-3.5" />
-          <span>POST /bill</span>
+          <span>Review before purchase</span>
         </Badge>
       </div>
 
-      <BillUploadCard />
-      <BillReviewWorkspace />
+      <BillUploadCard onExtracted={record=>{setBill(record);notifyDataChanged();}} />
+      <BillReviewWorkspace bill={bill} onBillChange={setBill} />
     </div>
   );
 }
