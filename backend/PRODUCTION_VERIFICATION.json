@@ -1,0 +1,163 @@
+{
+  "verified_at_utc": "2026-12-03T16:55:36.780445+00:00",
+  "base_url": "https://smart-shop-backend-658293569276.asia-south1.run.app",
+  "real_cloud_run": true,
+  "real_gemini": true,
+  "real_hosted_supabase": true,
+  "mocked": false,
+  "checks": [
+    {
+      "check": "health_first_probe",
+      "http_status": 200,
+      "seconds": 1.111,
+      "action": null
+    },
+    {
+      "check": "health_warm_probe",
+      "http_status": 200,
+      "seconds": 0.476,
+      "action": null
+    },
+    {
+      "check": "/docs",
+      "http_status": 200,
+      "seconds": 0.506
+    },
+    {
+      "check": "/openapi.json",
+      "http_status": 200,
+      "seconds": 1.106
+    },
+    {
+      "check": "missing_auth",
+      "http_status": 401,
+      "seconds": 0.51,
+      "action": null
+    },
+    {
+      "check": "invalid_auth",
+      "http_status": 401,
+      "seconds": 1.518,
+      "action": null
+    },
+    {
+      "check": "cors_allowed",
+      "http_status": 200,
+      "seconds": 0.485
+    },
+    {
+      "check": "cors_forbidden",
+      "http_status": 400,
+      "seconds": 0.478
+    },
+    {
+      "check": "read/me",
+      "http_status": 200,
+      "seconds": 1.347,
+      "action": null
+    },
+    {
+      "check": "read/stock",
+      "http_status": 200,
+      "seconds": 1.504,
+      "action": "get_stock"
+    },
+    {
+      "check": "read/sales",
+      "http_status": 200,
+      "seconds": 1.376,
+      "action": "get_sales"
+    },
+    {
+      "check": "read/suppliers/compare",
+      "http_status": 200,
+      "seconds": 2.071,
+      "action": "compare_suppliers"
+    },
+    {
+      "check": "read/reorder",
+      "http_status": 200,
+      "seconds": 2.289,
+      "action": "get_reorder_advice"
+    },
+    {
+      "check": "read/actions/recent",
+      "http_status": 200,
+      "seconds": 1.277,
+      "action": null
+    },
+    {
+      "check": "read/products",
+      "http_status": 200,
+      "seconds": 1.047,
+      "action": null
+    },
+    {
+      "check": "read/bills",
+      "http_status": 200,
+      "seconds": 1.937,
+      "action": null
+    },
+    {
+      "check": "gemini_text_en",
+      "http_status": 200,
+      "seconds": 20.825,
+      "action": "get_stock"
+    },
+    {
+      "check": "gemini_text_roman_ur",
+      "http_status": 200,
+      "seconds": 17.243,
+      "action": "get_stock"
+    },
+    {
+      "check": "gemini_text_ur",
+      "http_status": 200,
+      "seconds": 27.885,
+      "action": "get_stock"
+    },
+    {
+      "check": "genuine_urdu_audio_3",
+      "http_status": 200,
+      "seconds": 38.466,
+      "action": "get_stock"
+    },
+    {
+      "check": "genuine_urdu_audio_4",
+      "http_status": 200,
+      "seconds": 30.871,
+      "action": "get_sales"
+    },
+    {
+      "check": "genuine_urdu_audio_5",
+      "http_status": 200,
+      "seconds": 30.105,
+      "action": "compare_suppliers"
+    },
+    {
+      "check": "gemini_bill_image",
+      "http_status": 200,
+      "seconds": 14.821,
+      "action": "read_bill"
+    },
+    {
+      "check": "stock_after_ai",
+      "http_status": 200,
+      "seconds": 1.193,
+      "action": "get_stock"
+    },
+    {
+      "check": "sales_after_ai",
+      "http_status": 200,
+      "seconds": 1.056,
+      "action": "get_sales"
+    }
+  ],
+  "passed": 25,
+  "stock_unchanged": true,
+  "sales_unchanged": true,
+  "intentional_changes": "One synthetic pending-review bill draft; no confirmation or stock changes.",
+  "latency_scope": "First versus immediate warm health probes; cold start not independently attributed.",
+  "model": "gemini-3.5-flash-lite",
+  "publication_note": "Business record identifiers are replaced consistently with unique redacted labels; metrics and provenance are unchanged."
+}

@@ -12,7 +12,7 @@ export interface DemoDataEnvelope<T> {
 }
 
 export interface HomeOverviewViewModel {
-  todaySalesPkr: number;
+  todaySalesPkr: number | string;
   todayTransactionsCount: number;
   totalStockItemsCount: number;
   lowStockItemsCount: number;
@@ -22,7 +22,7 @@ export interface HomeOverviewViewModel {
     id: string;
     type: "sale" | "bill" | "stock";
     summary: string;
-    amountPkr: number | null;
+    amountPkr: number | string | null;
     recordedAtUtc: string;
   }>;
 }
@@ -36,6 +36,8 @@ export interface StockItemViewModel {
   reorderThreshold: number;
   status: "healthy" | "low" | "out";
   lastUpdatedUtc: string;
+  sellingPricePkr?: string | null;
+  aliases?: string[];
 }
 
 export interface ReorderItemViewModel {
@@ -46,7 +48,9 @@ export interface ReorderItemViewModel {
   thresholdQty: number;
   unit: string;
   suggestedOrderQty: number;
-  estimatedUnitCostPkr: number;
+  estimatedUnitCostPkr: number | string | null;
+  estimatedCostPkr?: string | null;
+  backendUrgency?: "critical" | "high" | "medium" | "low";
   urgency: "critical" | "soon" | "planned";
   preferredSupplierLabel: string;
   reason: string;
@@ -55,8 +59,8 @@ export interface ReorderItemViewModel {
 export interface SaleRecordViewModel {
   id: string;
   summary: string;
-  totalPkr: number;
-  channel: "voice" | "text" | "manual";
+  totalPkr: number | string;
+  channel: "voice" | "text" | "manual" | "synthetic";
   recordedAtUtc: string;
 }
 
@@ -64,16 +68,16 @@ export interface ProductSalesBreakdownItem {
   id: string;
   itemName: string;
   quantityLabel: string;
-  totalPkr: number;
+  totalPkr: number | string;
   sharePercent: number;
 }
 
 export interface SalesViewModel {
-  todayTotalPkr: number;
-  weekTotalPkr: number;
+  todayTotalPkr: number | string;
+  weekTotalPkr: number | string;
   dailySeries: Array<{
     dateLabel: string;
-    totalPkr: number;
+    totalPkr: number | string;
   }>;
   productBreakdown: ProductSalesBreakdownItem[];
   recentSales: SaleRecordViewModel[];
@@ -106,7 +110,7 @@ export interface SupplierComparisonRowViewModel {
   itemName: string;
   unit: string;
   supplierName: string;
-  recordedAvgPricePkr: number;
+  recordedAvgPricePkr: number | string;
   monthLabel: string;
   isLowestRecorded: boolean;
 }
@@ -117,7 +121,8 @@ export interface AssistantMessageViewModel {
   text: string;
   timestampUtc: string;
   isDemoResponse: boolean;
-  status?: "demo" | "awaiting-backend" | "error";
+  status?: "demo" | "awaiting-backend" | "error" | "completed" | "clarification_required";
+  result?: Record<string, unknown>;
   channel?: "voice" | "text";
 }
 

@@ -1,0 +1,66 @@
+{
+  "verified_at_utc": "2026-12-01T20:36:31.266014+00:00",
+  "provenance": "User-supplied Supabase SQL Editor catalog export, compared read-only against existing local PostgreSQL reference and migration function bodies; no new hosted catalog connection.",
+  "source_sha256": "0a1039239a49a17302ef08191f7391f9a8f2e5f45f23a839d9e2d49fdb2558e1",
+  "snapshot": "supabase/schema_snapshot.user_supplied.json",
+  "sections": {
+    "tables": {
+      "count": 12,
+      "matches_local_reference": true
+    },
+    "indexes": {
+      "count": 30,
+      "matches_local_reference": true
+    },
+    "policies": {
+      "count": 12,
+      "matches_local_reference": true
+    },
+    "functions": {
+      "count": 4,
+      "matches_local_reference": true
+    },
+    "constraints": {
+      "count": 63,
+      "matches_local_reference": true
+    },
+    "table_grants": {
+      "count": 95,
+      "matches_local_reference": true
+    }
+  },
+  "function_body_comparison_to_migrations": {
+    "decimal_json": {
+      "exact_body_match": true,
+      "tokens_match": true
+    },
+    "ensure_shop": {
+      "exact_body_match": true,
+      "tokens_match": true
+    },
+    "seed_synthetic_demo": {
+      "exact_body_match": false,
+      "tokens_match": true
+    },
+    "shop_execute": {
+      "exact_body_match": true,
+      "tokens_match": true
+    }
+  },
+  "all_tables_exist_and_have_rls": true,
+  "all_reported_constraints_validated": true,
+  "comparison_normalization": [
+    "CRLF/LF and surrounding whitespace",
+    "Database name differs between hosted postgres and local smartshop_test",
+    "Local PostgreSQL 18 type-n NOT NULL catalog rows excluded; supplied export has no type-n rows. Column types/defaults/nullability are outside this export.",
+    "Seed function migration has one extra space before a comma outside a string literal; SQL tokens match."
+  ],
+  "notes": [
+    "rls_forced=false matches the intended schema; ordinary authenticated reads remain subject to owner policies. Privileged backend requests require server-side ownership enforcement.",
+    "idempotency_keys has an owner-read policy but authenticated has no SELECT grant, so clients still cannot read receipts.",
+    "decimal_json is an internal SECURITY INVOKER helper with no anon/authenticated/service_role execute grant; SECURITY DEFINER transaction functions invoke it as their owner."
+  ],
+  "all_compared_sections_match": true,
+  "database_mutations_performed": false,
+  "publication_note": "Business record identifiers are replaced consistently with unique redacted labels; metrics and provenance are unchanged."
+}

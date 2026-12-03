@@ -1,5 +1,10 @@
 "use client";
 
+import { loadSales } from "@/lib/adapters/liveAdapters";
+import { useBackendData } from "@/lib/use-backend-data";
+import { BackendState } from "@/components/shared/BackendState";
+
+
 import { useMemo, useState } from "react";
 import {
   Banknote,
@@ -19,7 +24,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AwaitingBackendNotice } from "@/components/shared/AwaitingBackendNotice";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -31,7 +35,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { getSalesDemoAdapter } from "@/lib/adapters/previewAdapters";
 import {
   formatKarachiDate,
   formatKarachiDateTime,
@@ -45,8 +48,8 @@ import type { SaleRecordViewModel } from "@/types/ui";
 export function SalesHistoryView() {
   const { config, t } = useI18n();
   const isClient = useIsClient();
-  const envelope = useMemo(() => getSalesDemoAdapter(), []);
-  const salesData = envelope.data;
+  const state=useBackendData(loadSales);
+  const salesData=state.data ?? {todayTotalPkr:"0",weekTotalPkr:"0",dailySeries:[],productBreakdown:[],recentSales:[]};
 
   const [selectedKarachiDate, setSelectedKarachiDate] = useState<string>("all");
 
@@ -67,6 +70,7 @@ export function SalesHistoryView() {
   }, [salesData.recentSales, selectedKarachiDate]);
 
   const renderChannelBadge = (channel: SaleRecordViewModel["channel"]) => {
+    if(channel==="synthetic")return <Badge variant="amber" className="text-[10px]">Synthetic demo</Badge>;
     if (channel === "voice") {
       return (
         <Badge variant="emerald" className="gap-1 text-[10px]">
@@ -91,6 +95,8 @@ export function SalesHistoryView() {
     );
   };
 
+  if (!state.data) return <BackendState loading={state.loading} error={state.error} onRetry={state.reload} />;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -104,7 +110,7 @@ export function SalesHistoryView() {
         </div>
         <Badge variant="emerald" className="w-fit gap-1.5 px-3 py-1">
           <BarChart3 className="h-3.5 w-3.5" />
-          <span>GET /sales</span>
+          <span>Recorded revenue</span>
         </Badge>
       </div>
 
@@ -371,11 +377,6 @@ export function SalesHistoryView() {
           )}
         </CardContent>
       </Card>
-
-      <AwaitingBackendNotice
-        endpoint="GET /sales"
-        description="Live sales ledger, PKR totals, and product breakdowns will load from GET /sales once backend/API_CONTRACT.md is finalized."
-      />
     </div>
   );
 }

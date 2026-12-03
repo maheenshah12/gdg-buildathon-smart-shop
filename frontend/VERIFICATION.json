@@ -1,0 +1,178 @@
+{
+  "updated_at": "2026-12-04T00:16:56.397800+05:00",
+  "frontend_build": "passed",
+  "typescript": "passed (standalone check and final production build)",
+  "eslint": "passed; no errors or warnings",
+  "deterministic_frontend_tests": {
+    "passed": 8,
+    "external_services": false
+  },
+  "backend_regressions_from_integrated_checkout": {
+    "passed": 93,
+    "deselected": 15,
+    "routine_mock_media_config": 78,
+    "actual_isolated_postgresql": 15,
+    "seed_or_hosted_mutation_tests_rerun": false
+  },
+  "deployed_api_checks": {
+    "passed": 25,
+    "mocked": false,
+    "evidence": "../backend/PRODUCTION_VERIFICATION.json"
+  },
+  "browser_read_workflow_checks": [
+    {
+      "name": "protected_route_redirect",
+      "passed": true
+    },
+    {
+      "name": "real_demo_login_and_inventory",
+      "passed": true,
+      "product_count": 41
+    },
+    {
+      "name": "inventory_search",
+      "passed": true
+    },
+    {
+      "name": "session_persists_after_reload",
+      "passed": true
+    },
+    {
+      "name": "live_view_dashboard",
+      "passed": true
+    },
+    {
+      "name": "live_view_sales",
+      "passed": true
+    },
+    {
+      "name": "live_view_suppliers",
+      "passed": true
+    },
+    {
+      "name": "live_view_reorder",
+      "passed": true
+    },
+    {
+      "name": "text_tool_and_same_key_network_retry",
+      "passed": true,
+      "mocked_transport_failure": true,
+      "real_successful_request": true
+    },
+    {
+      "name": "browser_mediarecorder_real_urdu_voice",
+      "passed": true,
+      "input": "User recording replayed through virtual microphone; genuine live Gemini transcription and WebM upload."
+    },
+    {
+      "name": "actual_vercel_origin_browser_cors",
+      "passed": true
+    },
+    {
+      "name": "bill_image_upload_review_handoff_and_confirmation_gate",
+      "passed": true,
+      "reused_existing_synthetic_draft": true
+    },
+    {
+      "name": "mobile_inventory_layout",
+      "passed": true
+    },
+    {
+      "name": "logout",
+      "passed": true
+    },
+    {
+      "name": "all_business_requests_use_authenticated_backend",
+      "passed": true,
+      "authenticated_requests": 60,
+      "direct_supabase_business_writes": 0
+    }
+  ],
+  "browser_write_security_checks": [
+    {
+      "name": "reviewed_discrepancy_short_receipt_and_price_threshold",
+      "passed": true,
+      "missing_quantity": "1 kg",
+      "missing_value_pkr": "125.00",
+      "bill_difference_pkr": "10.00",
+      "price_hike_present": true
+    },
+    {
+      "name": "mobile_bill_review_layout",
+      "passed": true
+    },
+    {
+      "name": "reviewed_confirmed_bill_adds_only_actual_receipt",
+      "passed": true,
+      "stock_added": "1 kg",
+      "cost_uncertain": true
+    },
+    {
+      "name": "confirmed_bill_same_key_replay_does_not_add_stock",
+      "passed": true
+    },
+    {
+      "name": "browser_sale_reduces_inventory_and_records_revenue",
+      "passed": true,
+      "quantity": "0.25 kg",
+      "revenue_pkr": "45.00"
+    },
+    {
+      "name": "sale_same_key_replay_does_not_duplicate",
+      "passed": true
+    },
+    {
+      "name": "browser_roman_urdu_stock_adjustment",
+      "passed": true,
+      "stock_added": "1 kg rice",
+      "unrelated_products_unchanged": true
+    },
+    {
+      "name": "existing_isolation_account_has_no_demo_data_after_account_switch",
+      "passed": true
+    },
+    {
+      "name": "signup_client_validation_without_creating_an_account",
+      "passed": true,
+      "email_delivery_and_confirmation_not_tested": true
+    }
+  ],
+  "browser_console_errors": [],
+  "production_frontend_published": false,
+  "network_retry_test": "First transport deliberately aborted; successful retry used real Cloud Run and retained the same key.",
+  "voice_input": "Genuine user Urdu recording replayed through virtual microphone, recorded as browser WebM; actual Gemini/Supabase endpoint.",
+  "physical_microphone_or_permission_prompt_verified": false,
+  "new_user_signup_email_delivery_verified": false,
+  "intentional_demo_changes": {
+    "confirmed_receipt_kg": "1",
+    "invoiced_kg": "2",
+    "missing_quantity_kg": "1",
+    "missing_value_pkr": "125.00",
+    "reviewed_bill_total_mismatch_pkr": "10.00",
+    "sale_kg": "0.25",
+    "sale_revenue_pkr": "45.00",
+    "rice_adjustment_kg": "1",
+    "final_sugar_kg": "0.7500",
+    "final_rice_kg": "17.0000",
+    "same_key_retries_added_records": false
+  },
+  "public_backend_url": "https://smart-shop-backend-658293569276.asia-south1.run.app",
+  "public_vercel_url": "https://smartshop-livid.vercel.app",
+  "required_followup": "User manual Git publication; Vercel deployment and full production frontend verification; Supabase email URL check.",
+  "browser_session_layout_checks": [
+    {
+      "name": "real_auth_refresh_after_simulated_persisted_expiry",
+      "passed": true,
+      "expiry_timestamp_is_synthetic": true,
+      "auth_refresh_http": 200,
+      "protected_inventory_http": 200
+    },
+    {
+      "name": "urdu_rtl_mobile_layout",
+      "passed": true,
+      "viewport": "390x844"
+    }
+  ],
+  "browser_check_count": 26,
+  "session_expiry_test_provenance": "Persisted expiry timestamp was intentionally simulated; the actual Supabase refresh and protected API request both returned 200. A physically expired JWT was not used."
+}

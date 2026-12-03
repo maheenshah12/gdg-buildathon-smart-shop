@@ -1,0 +1,439 @@
+{
+  "tables": {
+    "shops": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "created_at",
+        "id",
+        "location",
+        "name",
+        "owner_id",
+        "preferred_language",
+        "updated_at"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "products": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "aliases",
+        "base_unit",
+        "brand",
+        "category",
+        "created_at",
+        "id",
+        "name",
+        "normalized_name",
+        "pack_size",
+        "selling_price",
+        "shop_id",
+        "updated_at"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "stock": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "average_cost",
+        "id",
+        "low_stock_threshold",
+        "product_id",
+        "quantity",
+        "shop_id",
+        "updated_at"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "sales": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "cost_at_sale",
+        "created_at",
+        "id",
+        "input_source",
+        "product_id",
+        "quantity",
+        "shop_id",
+        "total_amount",
+        "transaction_id",
+        "unit_price"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "suppliers": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "contact",
+        "created_at",
+        "id",
+        "location",
+        "name",
+        "normalized_name",
+        "shop_id"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "bills": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "calculated_total",
+        "confirmation_result",
+        "confirmed_at",
+        "created_at",
+        "declared_total",
+        "discount",
+        "document",
+        "extraction_warnings",
+        "id",
+        "image_hash",
+        "invoice_date",
+        "invoice_number",
+        "other_charges",
+        "shop_id",
+        "status",
+        "subtotal",
+        "supplier_id",
+        "supplier_name",
+        "tax",
+        "updated_at",
+        "version"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "bill_items": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "bill_id",
+        "calculated_line_total",
+        "created_at",
+        "id",
+        "line_total",
+        "normalized_quantity",
+        "normalized_rate",
+        "pack_size",
+        "previous_rate",
+        "price_change_percent",
+        "product_id",
+        "quantity",
+        "raw_product_name",
+        "received_quantity",
+        "shop_id",
+        "unit",
+        "unit_rate"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "price_history": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "bill_item_id",
+        "created_at",
+        "id",
+        "product_id",
+        "purchase_date",
+        "purchase_quantity",
+        "shop_id",
+        "supplier_id",
+        "unit_rate"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "stock_movements": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "created_at",
+        "id",
+        "movement_type",
+        "new_quantity",
+        "previous_quantity",
+        "product_id",
+        "quantity_change",
+        "reason",
+        "reference_id",
+        "shop_id"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "bill_flags": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "bill_id",
+        "bill_item_id",
+        "created_at",
+        "details",
+        "flag_type",
+        "id",
+        "message",
+        "severity",
+        "shop_id"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "agent_actions": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "other_user": {
+        "http_status": 200,
+        "visible_rows": 0
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "created_at",
+        "id",
+        "input_source",
+        "intent",
+        "response_message",
+        "result_data",
+        "shop_id",
+        "status",
+        "tool_name",
+        "user_id"
+      ],
+      "schema_visible": true,
+      "passed": true
+    },
+    "idempotency_keys": {
+      "server": {
+        "http_status": 200,
+        "visible_rows": 1
+      },
+      "owner": {
+        "http_status": 403,
+        "visible_rows": null
+      },
+      "other_user": {
+        "http_status": 403,
+        "visible_rows": null
+      },
+      "anonymous": {
+        "http_status": 401,
+        "visible_rows": null
+      },
+      "owner_direct_update_http_status": 403,
+      "columns": [
+        "created_at",
+        "id",
+        "idempotency_key",
+        "operation",
+        "request_hash",
+        "response_data",
+        "shop_id"
+      ],
+      "schema_visible": true,
+      "passed": true
+    }
+  },
+  "functions": {
+    "ensure_shop": {
+      "visible_to_server": true,
+      "owner_http_status": 403,
+      "anonymous_http_status": 401,
+      "passed": true
+    },
+    "shop_execute": {
+      "visible_to_server": true,
+      "owner_http_status": 403,
+      "anonymous_http_status": 401,
+      "passed": true
+    },
+    "seed_synthetic_demo": {
+      "visible_to_server": true,
+      "owner_http_status": 403,
+      "anonymous_http_status": 401,
+      "passed": true
+    }
+  },
+  "catalog": {
+    "pg_policies": {
+      "http_status": 406,
+      "accessible": false
+    },
+    "pg_constraint": {
+      "http_status": 406,
+      "accessible": false
+    }
+  },
+  "all_behavior_checks_passed": true,
+  "catalog_note": "Policy/constraint definitions cannot be attested from REST when pg_catalog is not exposed. Run supabase/verify_schema_readonly.sql in SQL Editor for structural evidence; it changes nothing.",
+  "publication_note": "Business record identifiers are replaced consistently with unique redacted labels; metrics and provenance are unchanged."
+}

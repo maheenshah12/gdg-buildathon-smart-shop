@@ -1,0 +1,31 @@
+{
+  "verified_date_asia_karachi": "2026-12-03",
+  "gemini_model_in_env": "gemini-3.5-flash-lite",
+  "original_credentials_preserved": true,
+  "git_ignore_sensitive_paths_passed": 10,
+  "root_git_repository_present": false,
+  "git_index_limitation": "No Git repository at project root; actual rules verified with git check-ignore in an isolated ignored fixture. No tracked-file/history claim.",
+  "gcloud_ignore_exclusions_checked": 8,
+  "build_context_runtime_allowlist": true,
+  "source_files_scanned": 72,
+  "credential_copies_found": false,
+  "docker_engine_available": false,
+  "gcloud_cli_available": false,
+  "deployment_executed": false,
+  "linux_python312_x86_64_wheels_resolved": true,
+  "linux_wheel_count": 58,
+  "container_image_built": false,
+  "live_permission_question_did_not_write": true,
+  "nonlive_regressions": {
+    "passed": 89,
+    "deselected": 15,
+    "routine_mock_media_config": 74,
+    "real_local_postgresql": 15
+  },
+  "live_gemini_regressions": {
+    "passed": 6,
+    "deselected": 1
+  },
+  "genuine_voice_endpoint_cases_passed": 5,
+  "publication_note": "Business record identifiers are replaced consistently with unique redacted labels; metrics and provenance are unchanged."
+}

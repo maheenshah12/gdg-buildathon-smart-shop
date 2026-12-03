@@ -1,0 +1,45 @@
+{
+  "verified_at_utc": "2026-12-03T15:54:38.803298+00:00",
+  "routes": {
+    "/health": {
+      "without_token": 200,
+      "with_valid_token": 200
+    },
+    "/me": {
+      "without_token": 401,
+      "with_valid_token": 200
+    },
+    "/products": {
+      "without_token": 401,
+      "with_valid_token": 200
+    },
+    "/stock": {
+      "without_token": 401,
+      "with_valid_token": 200
+    },
+    "/sales": {
+      "without_token": 401,
+      "with_valid_token": 200
+    },
+    "/suppliers/compare": {
+      "without_token": 401,
+      "with_valid_token": 200
+    },
+    "/reorder": {
+      "without_token": 401,
+      "with_valid_token": 200
+    },
+    "/actions/recent": {
+      "without_token": 401,
+      "with_valid_token": 200
+    },
+    "/bills": {
+      "without_token": 401,
+      "with_valid_token": 200
+    }
+  },
+  "documented_operations": 17,
+  "openapi_matches_running_server": true,
+  "all_success_schemas_present": true,
+  "publication_note": "Business record identifiers are replaced consistently with unique redacted labels; metrics and provenance are unchanged."
+}

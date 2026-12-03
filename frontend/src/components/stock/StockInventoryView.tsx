@@ -1,5 +1,10 @@
 "use client";
 
+import { loadStock } from "@/lib/adapters/liveAdapters";
+import { useBackendData } from "@/lib/use-backend-data";
+import { BackendState } from "@/components/shared/BackendState";
+
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -9,7 +14,6 @@ import {
   PackageX,
   Search,
 } from "lucide-react";
-import { AwaitingBackendNotice } from "@/components/shared/AwaitingBackendNotice";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,8 +25,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { getStockDemoAdapter } from "@/lib/adapters/previewAdapters";
-import { formatKarachiDateTime } from "@/lib/formatters";
+import { formatKarachiDateTime, formatPkr } from "@/lib/formatters";
 import { useI18n } from "@/lib/i18n/context";
 import type { StockItemViewModel } from "@/types/ui";
 
@@ -30,8 +33,8 @@ type StatusFilter = "all" | "attention" | "healthy";
 
 export function StockInventoryView() {
   const { config, t, isRtl } = useI18n();
-  const envelope = useMemo(() => getStockDemoAdapter(), []);
-  const items = envelope.data;
+  const state=useBackendData(loadStock);
+  const items=useMemo(()=>state.data ?? [],[state.data]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -67,7 +70,7 @@ export function StockInventoryView() {
       if (!query) return true;
       return (
         item.itemName.toLowerCase().includes(query) ||
-        item.category.toLowerCase().includes(query)
+        item.category.toLowerCase().includes(query) || (item.aliases ?? []).some(alias=>alias.toLowerCase().includes(query))
       );
     });
   }, [items, searchQuery, selectedCategory, statusFilter]);
@@ -82,6 +85,8 @@ export function StockInventoryView() {
     return <Badge variant="emerald">{t.stock.statusHealthy}</Badge>;
   };
 
+  if (!state.data) return <BackendState loading={state.loading} error={state.error} onRetry={state.reload} />;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -95,7 +100,7 @@ export function StockInventoryView() {
         </div>
         <Badge variant="emerald" className="w-fit gap-1.5 px-3 py-1">
           <Package className="h-3.5 w-3.5" />
-          <span>GET /stock</span>
+          <span>Recorded inventory</span>
         </Badge>
       </div>
 
@@ -246,7 +251,7 @@ export function StockInventoryView() {
             <div>
               <CardTitle className="text-lg">{t.nav.stock}</CardTitle>
               <CardDescription>
-                Showing {filteredItems.length} of {items.length} synthetic demo
+                Showing {filteredItems.length} of {items.length} recorded
                 items
               </CardDescription>
             </div>
@@ -273,7 +278,7 @@ export function StockInventoryView() {
                   {filteredItems.map((item) => (
                     <tr key={item.id} className="hover:bg-secondary/25">
                       <td className="py-3.5 pe-3 font-medium text-foreground">
-                        {item.itemName}
+                        {item.itemName}<span className="block text-xs font-normal text-muted-foreground">{formatPkr(item.sellingPricePkr)} / {item.unit}</span>
                       </td>
                       <td className="px-3 py-3.5">
                         <Badge variant="secondary">{item.category}</Badge>
@@ -312,7 +317,7 @@ export function StockInventoryView() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold text-foreground">
-                        {item.itemName}
+                        {item.itemName}<span className="block text-xs font-normal text-muted-foreground">{formatPkr(item.sellingPricePkr)} / {item.unit}</span>
                       </p>
                       <Badge variant="secondary" className="mt-1 text-[11px]">
                         {item.category}
@@ -336,11 +341,6 @@ export function StockInventoryView() {
           </CardContent>
         </Card>
       )}
-
-      <AwaitingBackendNotice
-        endpoint="GET /stock"
-        description="Live inventory counts and deterministic stock warnings will replace these synthetic demo items once backend/API_CONTRACT.md is finalized."
-      />
     </div>
   );
 }

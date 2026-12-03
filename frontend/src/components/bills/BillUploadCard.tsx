@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/card";
 import { uploadBillForReview } from "@/lib/api/bill";
 import { useI18n } from "@/lib/i18n/context";
-import type { ApiServiceResult } from "@/types/api";
+import type { ApiServiceResult, BillDraftResponsePayload, BillRecord } from "@/types/api";
 
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -35,7 +35,7 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function BillUploadCard() {
+export function BillUploadCard({onExtracted}:{onExtracted:(bill:BillRecord)=>void}) {
   const { t } = useI18n();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -43,8 +43,9 @@ export function BillUploadCard() {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadResult, setUploadResult] =
-    useState<ApiServiceResult<unknown> | null>(null);
+    useState<ApiServiceResult<BillDraftResponsePayload> | null>(null);
 
+  const retryKey=useRef<string|null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -83,6 +84,7 @@ export function BillUploadCard() {
         URL.revokeObjectURL(previewUrl);
       }
       const nextUrl = URL.createObjectURL(file);
+      retryKey.current=crypto.randomUUID();
       setSelectedFile(file);
       setPreviewUrl(nextUrl);
     },
@@ -115,10 +117,12 @@ export function BillUploadCard() {
 
     try {
       const formData = new FormData();
-      // TODO(API_CONTRACT): Confirm exact multipart field name for POST /bill in backend/API_CONTRACT.md.
-      formData.append("file", selectedFile, selectedFile.name);
+      formData.append("image", selectedFile, selectedFile.name);
+      retryKey.current ??= crypto.randomUUID();
+      formData.append("idempotency_key",retryKey.current);
       const result = await uploadBillForReview(formData);
       setUploadResult(result);
+      if(result.ok && result.data) onExtracted(result.data.data);
     } finally {
       setIsUploading(false);
     }
@@ -137,7 +141,7 @@ export function BillUploadCard() {
               {t.bills.uploadSubtitle}
             </CardDescription>
           </div>
-          <Badge variant="emerald">POST /bill</Badge>
+          <Badge variant="emerald">Reviewable draft</Badge>
         </div>
       </CardHeader>
 
@@ -283,11 +287,11 @@ export function BillUploadCard() {
             <AlertTitle>
               {uploadResult.awaitingBackendIntegration
                 ? t.app.awaitingBackendBadge
-                : uploadResult.endpoint}
+                : uploadResult.ok ? "Bill draft ready for review" : "Upload failed"}
             </AlertTitle>
             <AlertDescription>
               {uploadResult.error ??
-                "Bill draft upload completed. Map canonical response in BillReviewWorkspace."}
+                (uploadResult.data?.message || "Review the saved draft before confirmation.")}
             </AlertDescription>
           </Alert>
         ) : null}

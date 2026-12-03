@@ -6,7 +6,7 @@ export const CURRENCY_CODE = "PKR";
  * Returns a localized placeholder dash when the value is null/undefined/NaN.
  */
 export function formatPkr(
-  amount: number | null | undefined,
+  amount: number | string | null | undefined,
   options?: {
     locale?: string;
     compact?: boolean;
@@ -19,9 +19,9 @@ export function formatPkr(
 
   const locale = options?.locale ?? "en-PK";
   const formatted = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: options?.maximumFractionDigits ?? 0,
+    maximumFractionDigits: options?.maximumFractionDigits ?? 2,
     notation: options?.compact ? "compact" : "standard",
-  }).format(amount);
+  }).format(amount as number);
 
   return `PKR ${formatted}`;
 }

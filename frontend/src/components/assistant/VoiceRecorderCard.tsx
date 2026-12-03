@@ -22,14 +22,14 @@ import {
 } from "@/components/ui/card";
 import { submitVoiceCommand } from "@/lib/api/voice";
 import { useI18n } from "@/lib/i18n/context";
-import type { ApiServiceResult } from "@/types/api";
+import type { AgentResponse, ApiServiceResult } from "@/types/api";
 
 type RecorderPhase = "idle" | "recording" | "recorded";
 
 interface VoiceRecorderCardProps {
   onVoiceSubmitted: (params: {
     durationSeconds: number;
-    result: ApiServiceResult<unknown>;
+    result: ApiServiceResult<AgentResponse>;
   }) => void;
 }
 
@@ -40,13 +40,16 @@ function formatDuration(totalSeconds: number): string {
 }
 
 export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [phase, setPhase] = useState<RecorderPhase>("idle");
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [micError, setMicError] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
+
+  const retryKey=useRef<string|null>(null);
+  const [submitted,setSubmitted]=useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -82,6 +85,7 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
     if (audioUrl) {
       URL.revokeObjectURL(audioUrl);
     }
+    setSubmitted(false);retryKey.current=null;
     setAudioUrl(null);
     setRecordedBlob(null);
     setElapsedSeconds(0);
@@ -106,7 +110,9 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
       chunksRef.current = [];
       discardOnStopRef.current = false;
 
-      const recorder = new MediaRecorder(stream);
+      const mimeType=["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/webm","audio/ogg"].find(type=>MediaRecorder.isTypeSupported(type));
+      if (!mimeType) {stopStreamTracks();setMicError("This browser cannot record a supported format. Use Chrome or Firefox with WebM/Opus or OGG.");return;}
+      const recorder = new MediaRecorder(stream,{mimeType});
       mediaRecorderRef.current = recorder;
 
       recorder.ondataavailable = (event) => {
@@ -134,6 +140,7 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
           URL.revokeObjectURL(audioUrl);
         }
         const nextUrl = URL.createObjectURL(blob);
+        retryKey.current=crypto.randomUUID();setSubmitted(false);
         setRecordedBlob(blob);
         setAudioUrl(nextUrl);
         setPhase("recorded");
@@ -143,8 +150,11 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
       setElapsedSeconds(0);
       setPhase("recording");
 
+      const startedAt=Date.now();
       timerRef.current = window.setInterval(() => {
-        setElapsedSeconds((prev) => prev + 1);
+        const seconds=Math.floor((Date.now()-startedAt)/1000);
+        setElapsedSeconds(seconds);
+        if(seconds>=59 && recorder.state==="recording") recorder.stop();
       }, 1000);
     } catch {
       stopStreamTracks();
@@ -176,16 +186,21 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
   };
 
   const handleSendVoice = async () => {
-    if (!recordedBlob) return;
+    if (!recordedBlob || isSending || submitted) return;
+    if(recordedBlob.size===0 || recordedBlob.size>10*1024*1024) {setMicError("Use a non-empty recording up to 10 MB.");return;}
     setIsSending(true);
     setMicError(null);
 
     try {
       const formData = new FormData();
-      // TODO(API_CONTRACT): Confirm exact multipart field name for POST /voice in backend/API_CONTRACT.md.
-      formData.append("audio", recordedBlob, "voice-command.webm");
+      formData.append("audio", recordedBlob, recordedBlob.type.includes("ogg")?"voice-command.ogg":"voice-command.webm");
+      retryKey.current ??= crypto.randomUUID();
+      formData.append("idempotency_key",retryKey.current);
+      formData.append("language",locale==="ur"?"ur":locale==="ur-Latn"?"roman_ur":"auto");
 
       const result = await submitVoiceCommand(formData);
+      if(result.ok)setSubmitted(true);
+      else setMicError(result.error);
       onVoiceSubmitted({
         durationSeconds: elapsedSeconds,
         result,
@@ -215,7 +230,7 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
           </Badge>
         </div>
         <CardDescription>
-          POST /voice · Urdu, Roman Urdu &amp; English
+          Urdu, Roman Urdu &amp; English · up to 59 seconds
         </CardDescription>
       </CardHeader>
 
@@ -267,6 +282,7 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
                   size="lg"
                   variant="destructive"
                   onClick={stopRecording}
+                  aria-label="Stop recording"
                 >
                   <Square className="h-4 w-4 fill-current" />
                   <span>{t.assistant.stopRecording}</span>
@@ -305,7 +321,7 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
                   type="button"
                   size="lg"
                   className="flex-1"
-                  disabled={isSending}
+                  disabled={isSending || submitted}
                   onClick={() => void handleSendVoice()}
                 >
                   {isSending ? (
@@ -316,7 +332,7 @@ export function VoiceRecorderCard({ onVoiceSubmitted }: VoiceRecorderCardProps) 
                   <span>
                     {isSending
                       ? t.assistant.sendingLabel
-                      : t.assistant.sendVoiceCommand}
+                      : submitted ? "Submitted" : t.assistant.sendVoiceCommand}
                   </span>
                 </Button>
                 <Button

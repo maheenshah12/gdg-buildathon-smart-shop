@@ -1,8 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
-const supabasePublishableKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ?? "";
+import { PUBLIC_SUPABASE_URL as supabaseUrl, PUBLIC_SUPABASE_PUBLISHABLE_KEY as supabasePublishableKey } from "@/lib/public-config";
 
 let cachedClient: SupabaseClient | null = null;
 
@@ -50,5 +48,9 @@ export async function getSupabaseAccessToken(): Promise<string | null> {
     return null;
   }
 
+  if (data.session?.expires_at && data.session.expires_at <= Date.now()/1000+30) {
+    const refreshed=await client.auth.refreshSession();
+    return refreshed.error ? null : refreshed.data.session?.access_token ?? null;
+  }
   return data.session?.access_token ?? null;
 }

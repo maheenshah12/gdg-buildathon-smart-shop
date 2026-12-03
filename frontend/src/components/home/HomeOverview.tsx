@@ -1,5 +1,10 @@
 "use client";
 
+import { loadHome } from "@/lib/adapters/liveAdapters";
+import { useBackendData } from "@/lib/use-backend-data";
+import { BackendState } from "@/components/shared/BackendState";
+
+
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -14,7 +19,6 @@ import {
   ShoppingBag,
   Sparkles,
 } from "lucide-react";
-import { AwaitingBackendNotice } from "@/components/shared/AwaitingBackendNotice";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -23,10 +27,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  getHomeOverviewDemoAdapter,
-  getReorderDemoAdapter,
-} from "@/lib/adapters/previewAdapters";
 import {
   formatKarachiDate,
   formatKarachiDateTime,
@@ -39,18 +39,15 @@ export function HomeOverview() {
   const { config, t, isRtl } = useI18n();
   const { user } = useAuth();
 
-  // TODO(API_CONTRACT): Replace demo adapters with live GET /sales, GET /stock,
-  // GET /reorder, and pending bill drafts once backend/API_CONTRACT.md is finalized.
-  const overviewEnvelope = getHomeOverviewDemoAdapter();
-  const reorderEnvelope = getReorderDemoAdapter();
-  const overview = overviewEnvelope.data;
-  const reorderItems = reorderEnvelope.data;
+  const state=useBackendData(loadHome);
+  if (!state.data) return <BackendState loading={state.loading} error={state.error} onRetry={state.reload} />;
+  const {overview,reorder:reorderItems,shopName}=state.data;
 
   const shopNameFromMeta =
     typeof user?.user_metadata?.shop_name === "string"
       ? user.user_metadata.shop_name
       : null;
-  const greetingName = shopNameFromMeta ?? user?.email ?? "Shopkeeper";
+  const greetingName = shopName || shopNameFromMeta || user?.email || "Shopkeeper";
   const todayKarachiLabel = formatKarachiDate(new Date(), config.intlLocale);
 
   const quickActions = [
@@ -298,17 +295,12 @@ export function HomeOverview() {
                     </span>
                   ) : (
                     <Badge variant="amber" className="shrink-0">
-                      Alert
+                      Recorded
                     </Badge>
                   )}
                 </div>
               );
             })}
-
-            <AwaitingBackendNotice
-              endpoint="GET /sales · GET /stock"
-              description="Live activity feed will replace these synthetic demo rows once backend/API_CONTRACT.md is finalized."
-            />
           </CardContent>
         </Card>
 

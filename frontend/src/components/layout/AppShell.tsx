@@ -28,11 +28,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t } = useI18n();
   const { isConfigured, user, signOut } = useAuth();
+  const [signOutError,setSignOutError]=useState<string|null>(null);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   const handleSignOut = async () => {
     setMobileMoreOpen(false);
-    await signOut();
+    const result=await signOut();
+    if(!result.ok){setSignOutError(result.error);return;}
     router.replace("/login");
   };
 
@@ -124,6 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <LogOut className="h-3.5 w-3.5" />
                   <span>{t.auth.signOutButton}</span>
                 </Button>
+                {signOutError?<p role="alert" className="text-xs text-destructive">{signOutError}</p>:null}
               </div>
             ) : (
               <div className="space-y-2.5">

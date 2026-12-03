@@ -1,5 +1,11 @@
 "use client";
 
+import { loadReorder } from "@/lib/adapters/liveAdapters";
+import { sumDecimal } from "@/lib/decimal";
+import { useBackendData } from "@/lib/use-backend-data";
+import { BackendState } from "@/components/shared/BackendState";
+
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -12,7 +18,6 @@ import {
   Scale,
   Store,
 } from "lucide-react";
-import { AwaitingBackendNotice } from "@/components/shared/AwaitingBackendNotice";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +29,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getReorderDemoAdapter } from "@/lib/adapters/previewAdapters";
 import { formatPkr } from "@/lib/formatters";
 import { useI18n } from "@/lib/i18n/context";
 import type { ReorderItemViewModel } from "@/types/ui";
@@ -33,8 +37,8 @@ type UrgencyFilter = "all" | ReorderItemViewModel["urgency"];
 
 export function ReorderAdviceView() {
   const { config, t, isRtl } = useI18n();
-  const envelope = useMemo(() => getReorderDemoAdapter(), []);
-  const items = envelope.data;
+  const state=useBackendData(loadReorder);
+  const items=useMemo(()=>state.data ?? [],[state.data]);
 
   const [urgencyFilter, setUrgencyFilter] = useState<UrgencyFilter>("all");
 
@@ -43,14 +47,8 @@ export function ReorderAdviceView() {
     return items.filter((item) => item.urgency === urgencyFilter);
   }, [items, urgencyFilter]);
 
-  const totalBudgetPkr = useMemo(
-    () =>
-      filteredItems.reduce(
-        (sum, item) => sum + item.suggestedOrderQty * item.estimatedUnitCostPkr,
-        0
-      ),
-    [filteredItems]
-  );
+  const totalBudgetPkr = useMemo(()=>sumDecimal(filteredItems.map(item=>item.estimatedCostPkr)),[filteredItems]);
+  const missingCosts=filteredItems.some(item=>item.estimatedCostPkr==null);
 
   const renderUrgencyBadge = (urgency: ReorderItemViewModel["urgency"]) => {
     if (urgency === "critical") {
@@ -61,6 +59,8 @@ export function ReorderAdviceView() {
     }
     return <Badge variant="emerald">{t.reorder.urgencyPlanned}</Badge>;
   };
+
+  if (!state.data) return <BackendState loading={state.loading} error={state.error} onRetry={state.reload} />;
 
   return (
     <div className="space-y-6">
@@ -75,7 +75,7 @@ export function ReorderAdviceView() {
         </div>
         <Badge variant="emerald" className="w-fit gap-1.5 px-3 py-1">
           <RefreshCw className="h-3.5 w-3.5" />
-          <span>GET /reorder</span>
+          <span>Stock-based advice</span>
         </Badge>
       </div>
 
@@ -97,7 +97,7 @@ export function ReorderAdviceView() {
           </CardHeader>
           <CardContent className="flex items-end justify-between">
             <span className="text-2xl font-bold" dir="ltr">
-              {formatPkr(totalBudgetPkr, { locale: config.intlLocale })}
+              {formatPkr(totalBudgetPkr, { locale: config.intlLocale })}{missingCosts ? <span className="block text-xs font-normal text-muted-foreground">Known estimates only; some supplier prices are unavailable.</span> : null}
             </span>
             <Badge variant="amber" className="text-[10px]">
               {t.home.demoTag}
@@ -181,7 +181,7 @@ export function ReorderAdviceView() {
         <div className="grid gap-4 md:grid-cols-2">
           {filteredItems.map((item) => {
             const estLineCostPkr =
-              item.suggestedOrderQty * item.estimatedUnitCostPkr;
+              item.estimatedCostPkr;
 
             return (
               <Card
@@ -272,11 +272,6 @@ export function ReorderAdviceView() {
           })}
         </div>
       )}
-
-      <AwaitingBackendNotice
-        endpoint="GET /reorder"
-        description="Live replenishment calculations will replace these synthetic demo suggestions once backend/API_CONTRACT.md is finalized."
-      />
     </div>
   );
 }
