@@ -1,0 +1,39 @@
+# Environment & secret files (preserve .env.example templates)
+.env
+.env.*
+frontend/.env.local
+backend/.env
+backend/.env.*
+!.env.example
+!**/.env.example
+*.pem
+
+# Dependencies & virtual environments
+node_modules/
+.venv/
+venv/
+
+# Next.js & build outputs
+.next/
+out/
+dist/
+build/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Python caches & runtime artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Uploads & temporary files
+uploads/
+
+# IDEs & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
