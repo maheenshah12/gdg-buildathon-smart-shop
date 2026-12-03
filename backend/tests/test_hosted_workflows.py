@@ -89,10 +89,17 @@ def confirm(live,bill,ack=True):
     body={'version':bill['version'],'all_items_received':True,'acknowledge_financial_warnings':ack,'idempotency_key':str(uuid4())}
     return ok(live['api'].post('/bills/'+bill['id']+'/confirm',json=body)),body
 
+
+def seeded_product_ids(repo):
+    # Original product IDs survive presentation changes; labels do not identify ownership.
+    return {row['response_data']['id'] for row in repo.rows('idempotency_keys', operation='create_product')
+            if row['idempotency_key'].startswith('demo-product-') and row['response_data'].get('id')}
+
 def test_hosted_seed_consistency_and_repeatability(live):
     repo=live['repo']
     seed=execute(admin_client().rpc('seed_synthetic_demo',{'p_user':live['account']['user_id']}))
-    seed_products=[p for p in repo.rows('products') if p['name'].startswith('SYNTHETIC DEMO ')]
+    seed_ids=seeded_product_ids(repo)
+    seed_products=[p for p in repo.rows('products') if p['id'] in seed_ids]
     seed_bills=[b for b in repo.rows('bills') if (b.get('invoice_number') or '').startswith('SYNTHETIC-DEMO-')]
     seed_sales=[s for s in repo.rows('sales') if s['input_source']=='synthetic_demo']
     assert len(seed_products)==25 and len(seed_bills)==30 and len(seed_sales)==200
@@ -234,7 +241,7 @@ def test_hosted_dashboard_math_against_raw_records(live):
             assert D(basket['basket_cost'])==expected
     if comparison['common_product_count']==0:
         assert comparison['best_historical_supplier'] is None and comparison['potential_basket_savings'] is None
-    seeded={p['id'] for p in repo.rows('products') if p['name'].startswith('SYNTHETIC DEMO ')}
+    seeded=seeded_product_ids(repo)
     for product in comparison['products']:
         if product['product_id'] in seeded:
             assert sorted(D(s['latest_rate']) for s in product['suppliers'])==[D(90),D(100),D(110)]

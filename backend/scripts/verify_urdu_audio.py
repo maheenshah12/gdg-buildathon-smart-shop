@@ -11,6 +11,7 @@ from decimal import Decimal
 from pathlib import Path
 import httpx
 from app.config import ROOT,settings
+from app.services.inventory import match_product
 from app.database import Repository
 
 CASES=[
@@ -35,8 +36,8 @@ def main():
     token=(ROOT/'.local/demo_access_token.txt').read_text().strip()
     repo=Repository(account['user_id'],account['shop_id'])
     catalog=repo.rows('products')
-    sugar=next(p for p in catalog if p['name']=='SYNTHETIC DEMO Sugar')
-    rice=next(p for p in catalog if p['name']=='SYNTHETIC DEMO Rice')
+    sugar=match_product(catalog,name='Cheeni')
+    rice=match_product(catalog,name='Chawal')
     def stocks(): return {s['product_id']:s['quantity'] for s in repo.rows('stock')}
     report=json.loads(output.read_text(encoding='utf-8')) if output.exists() else {
         'model':settings().gemini_model,'input_provenance':'Five genuine user-supplied Urdu recordings; expected commands supplied by user in file order.',

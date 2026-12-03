@@ -25,7 +25,7 @@ Amounts use PKR, business dates follow Asia/Karachi and timestamps are stored in
 | API explorer | [Swagger UI](https://smart-shop-backend-658293569276.asia-south1.run.app/docs) |
 | Repository | [maheenshah12/gdg-buildathon-smart-shop](https://github.com/maheenshah12/gdg-buildathon-smart-shop) |
 
-The backend is deployed, and the integrated frontend has been tested locally against it. The public Vercel site still serves the previous frontend until this branch is manually published and Vercel completes its deployment. [Manual publishing](MANUAL_PUBLISHING.md) covers that handover.
+The backend is deployed, and the integrated frontend has been tested locally against it. Publish this branch through the existing Vercel workflow to make the latest presentation changes visible on the public site. [Manual publishing](MANUAL_PUBLISHING.md) covers that handover.
 
 ## How it works
 
@@ -132,13 +132,15 @@ Backend test commands and opt-in integration settings are in the [backend README
 |---|---|
 | Frontend TypeScript, lint and production build | Passed |
 | Frontend regression tests | 8 passed |
-| Selected backend regression tests | 93 passed, including 15 against an isolated PostgreSQL database |
-| Deployed API checks | 25 passed using Cloud Run, Gemini and hosted Supabase |
-| Browser workflow checks | 26 passed across authentication, voice, bills, stock, sales, validation, retries and Urdu/RTL behaviour |
+| Selected backend regression tests | 100 passed, including 15 against an isolated PostgreSQL database |
+| Deployed API checks after presentation cleanup | 15 passed using Cloud Run, Gemini and hosted Supabase |
+| Browser checks after presentation cleanup | 10 passed across login, dashboard, stock, sales, bills, suppliers, reorder and multilingual search |
 
-Routine backend tests use mocked external integrations; the deployed API checks use real services. Seed and opt-in live tests were excluded from the backend regression command. One browser test deliberately interrupted a request to check that a retry kept its original key; the successful retry reached the real backend.
+Routine backend tests use mocked external integrations; the deployed API checks use real services. Seed and opt-in live tests were excluded from the backend regression command. Earlier integration runs also covered 25 deployed API checks and 26 browser workflows, including a deliberately interrupted request whose successful retry reached the real backend.
 
 Voice testing replayed a genuine Urdu recording through a virtual microphone and the browser's recorder. Physical microphone permissions, wider dialect and background-noise coverage, and production load remain untested. Signup validation was checked without creating another account; email delivery and confirmation still need a dashboard check. Earlier live integration results are retained separately from this verification run.
+
+The [presentation cleanup report](PRESENTATION_CLEANUP.md) covers the latest name changes, three genuine Urdu recordings tested through the deployed voice endpoint, and manual publishing commands.
 
 See the [frontend test record](frontend/VERIFICATION.json), [deployed API results](backend/PRODUCTION_VERIFICATION.json), [backend implementation status](backend/IMPLEMENTATION_STATUS.md) and [repository audit](REPOSITORY_AUDIT.json) for the full details.
 

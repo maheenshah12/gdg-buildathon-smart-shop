@@ -99,9 +99,7 @@ export function ReorderAdviceView() {
             <span className="text-2xl font-bold" dir="ltr">
               {formatPkr(totalBudgetPkr, { locale: config.intlLocale })}{missingCosts ? <span className="block text-xs font-normal text-muted-foreground">Known estimates only; some supplier prices are unavailable.</span> : null}
             </span>
-            <Badge variant="amber" className="text-[10px]">
-              {t.home.demoTag}
-            </Badge>
+
           </CardContent>
         </Card>
 
@@ -200,9 +198,7 @@ export function ReorderAdviceView() {
                         <Badge variant="secondary" className="text-[11px]">
                           {item.category}
                         </Badge>
-                        <Badge variant="amber" className="text-[10px]">
-                          {t.home.demoTag}
-                        </Badge>
+
                       </div>
                     </div>
                     {renderUrgencyBadge(item.urgency)}

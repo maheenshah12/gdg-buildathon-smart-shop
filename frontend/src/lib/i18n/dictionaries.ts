@@ -733,3 +733,13 @@ DICTIONARIES.en.suppliers.subtitle="Compare comparable recorded wholesale prices
 DICTIONARIES.en.bills.subtitle="Upload a bill, correct the extraction and verify the actual delivery before confirmation.";
 DICTIONARIES["ur-Latn"].bills.subtitle="Bill parhein, tafseel durust karein aur stock mein shamil karne se pehle asli delivery check karein.";
 DICTIONARIES.ur.bills.subtitle="بل پڑھیں، تفصیل درست کریں اور اسٹاک میں شامل کرنے سے پہلے اصل ترسیل کی تصدیق کریں۔";
+
+// Reorder guidance uses saved sales and purchase history.
+DICTIONARIES.en.reorder.subtitle="What to restock, how much and why.";
+DICTIONARIES.en.reorder.historicalNotice="Estimates use recorded sales and past purchase prices. Review quantities and current supplier prices before ordering.";
+DICTIONARIES["ur-Latn"].reorder.subtitle="Kya mangwana hai, kitna aur kyun.";
+DICTIONARIES["ur-Latn"].reorder.historicalNotice="Andazay record shuda bikri aur pichli khareed ke nirkhon par hain. Order se pehle miqdar aur aaj ke nirkh check karein.";
+DICTIONARIES["ur-Latn"].reorder.estTotalBudgetLabel="Andazan Kul Kharch";
+DICTIONARIES.ur.reorder.subtitle="کیا منگوانا ہے، کتنا اور کیوں۔";
+DICTIONARIES.ur.reorder.historicalNotice="تخمینے محفوظ فروخت اور پچھلی خریداری کے نرخوں پر ہیں۔ آرڈر سے پہلے مقدار اور موجودہ نرخ دیکھ لیں۔";
+DICTIONARIES.ur.reorder.estTotalBudgetLabel="تخمینی کل خرچ";

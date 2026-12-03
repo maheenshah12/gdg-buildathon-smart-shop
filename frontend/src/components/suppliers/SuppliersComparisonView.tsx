@@ -98,7 +98,7 @@ export function SuppliersComparisonView() {
       {/* Mandatory Historical Price Disclaimer */}
       <Alert variant="amber" data-testid="historical-price-disclaimer">
         <Info className="h-4 w-4" />
-        <AlertTitle>{t.home.demoTag}</AlertTitle>
+        <AlertTitle>{t.suppliers.tableTitle}</AlertTitle>
         <AlertDescription className="font-medium">
           {t.disclaimers.historicalPrices} {state.data?.limitation} {state.data?.bestSupplier ? `Common-basket historical supplier: ${state.data.bestSupplier}; observed savings ${formatPkr(state.data.savings)}.` : "No overall winner without a common basket."}
         </AlertDescription>
@@ -137,7 +137,7 @@ export function SuppliersComparisonView() {
             <CardTitle className="text-lg">{t.suppliers.chartTitle}</CardTitle>
             <CardDescription>{t.suppliers.chartSubtitle}</CardDescription>
           </div>
-          <Badge variant="amber">{t.home.demoTag}</Badge>
+
         </CardHeader>
         <CardContent>
           <div className="h-72 w-full min-w-0" dir="ltr">
@@ -203,7 +203,7 @@ export function SuppliersComparisonView() {
             <CardTitle className="text-lg">{t.suppliers.tableTitle}</CardTitle>
             <CardDescription>{t.suppliers.tableSubtitle}</CardDescription>
           </div>
-          <Badge variant="amber">{t.home.demoTag}</Badge>
+
         </CardHeader>
 
         <CardContent>
