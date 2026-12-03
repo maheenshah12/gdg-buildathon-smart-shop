@@ -117,9 +117,7 @@ export function StockInventoryView() {
             <span className="text-2xl font-bold" dir="ltr">
               {summary.totalCount}
             </span>
-            <Badge variant="amber" className="text-[10px]">
-              {t.home.demoTag}
-            </Badge>
+
           </CardContent>
         </Card>
 
@@ -134,9 +132,7 @@ export function StockInventoryView() {
             <span className="text-2xl font-bold text-amber-900" dir="ltr">
               {summary.lowCount}
             </span>
-            <Badge variant="amber" className="text-[10px]">
-              {t.home.demoTag}
-            </Badge>
+
           </CardContent>
         </Card>
 
@@ -255,7 +251,7 @@ export function StockInventoryView() {
                 items
               </CardDescription>
             </div>
-            <Badge variant="amber">{t.home.demoTag}</Badge>
+
           </CardHeader>
 
           <CardContent>

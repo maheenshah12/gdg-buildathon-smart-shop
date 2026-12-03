@@ -35,7 +35,7 @@ export async function loadHome():Promise<{overview:HomeOverviewViewModel;reorder
     pendingBillReviewsCount:bills.filter(b=>b.status==="pending_review").length,reorderSuggestionsCount:reorder.length,
     recentActivity:actions.slice(0,6).map(a=>({id:a.id,type:a.tool_name==="record_sale"?"sale":a.tool_name.includes("bill")?"bill":"stock",
       summary:(actionLabels[a.tool_name]||a.response_message)+
-        (typeof a.result_data.name==="string"?` · ${a.result_data.name}`:typeof a.result_data.product_id==="string"?` · ${stock.find(p=>p.id===a.result_data.product_id)?.name||"Product"}`:""),amountPkr:typeof a.result_data.total_pkr==="string"?a.result_data.total_pkr:null,recordedAtUtc:a.created_at}))}};
+        (stock.find(p=>p.id===a.result_data.product_id||p.id===a.result_data.id)?.name ? ` · ${stock.find(p=>p.id===a.result_data.product_id||p.id===a.result_data.id)!.name}` : ""),amountPkr:typeof a.result_data.total_pkr==="string"?a.result_data.total_pkr:null,recordedAtUtc:a.created_at}))}};
 }
 export async function loadSales():Promise<SalesViewModel> {
   const today=getKarachiDateKey(), weekStart=dateBefore(today,6);

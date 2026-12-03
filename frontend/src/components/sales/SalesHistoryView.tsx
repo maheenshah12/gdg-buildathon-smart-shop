@@ -70,7 +70,7 @@ export function SalesHistoryView() {
   }, [salesData.recentSales, selectedKarachiDate]);
 
   const renderChannelBadge = (channel: SaleRecordViewModel["channel"]) => {
-    if(channel==="synthetic")return <Badge variant="amber" className="text-[10px]">Synthetic demo</Badge>;
+    if (channel === "synthetic") return null;
     if (channel === "voice") {
       return (
         <Badge variant="emerald" className="gap-1 text-[10px]">
@@ -129,9 +129,7 @@ export function SalesHistoryView() {
                 locale: config.intlLocale,
               })}
             </span>
-            <Badge variant="amber" className="text-[10px]">
-              {t.home.demoTag}
-            </Badge>
+
           </CardContent>
         </Card>
 
@@ -146,9 +144,7 @@ export function SalesHistoryView() {
             <span className="text-2xl font-bold" dir="ltr">
               {formatPkr(salesData.weekTotalPkr, { locale: config.intlLocale })}
             </span>
-            <Badge variant="amber" className="text-[10px]">
-              {t.home.demoTag}
-            </Badge>
+
           </CardContent>
         </Card>
 
@@ -178,7 +174,7 @@ export function SalesHistoryView() {
               <CardTitle className="text-lg">{t.sales.chartTitle}</CardTitle>
               <CardDescription>{t.sales.chartSubtitle}</CardDescription>
             </div>
-            <Badge variant="amber">{t.home.demoTag}</Badge>
+
           </CardHeader>
           <CardContent>
             <div className="h-64 w-full min-w-0" dir="ltr">
@@ -213,7 +209,7 @@ export function SalesHistoryView() {
                         formatPkr(Number(value ?? 0), {
                           locale: config.intlLocale,
                         }),
-                        "Demo Sales",
+                        "Sales",
                       ]}
                       contentStyle={{
                         borderRadius: "12px",
@@ -242,7 +238,7 @@ export function SalesHistoryView() {
               <CardTitle className="text-lg">{t.sales.breakdownTitle}</CardTitle>
               <CardDescription>{t.sales.breakdownSubtitle}</CardDescription>
             </div>
-            <Badge variant="amber">{t.home.demoTag}</Badge>
+
           </CardHeader>
           <CardContent className="space-y-4">
             {salesData.productBreakdown.map((prod) => (
@@ -285,7 +281,7 @@ export function SalesHistoryView() {
               <CardTitle className="text-lg">{t.sales.historyTitle}</CardTitle>
               <CardDescription>{t.sales.historySubtitle}</CardDescription>
             </div>
-            <Badge variant="amber">{t.home.demoTag}</Badge>
+
           </div>
 
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-secondary/30 p-3.5 sm:flex-row sm:items-center sm:justify-between">

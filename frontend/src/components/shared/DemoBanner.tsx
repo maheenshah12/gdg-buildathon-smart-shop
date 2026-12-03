@@ -1,16 +1,22 @@
 "use client";
-import { AlertTriangle } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
+
 import { useAuth } from "@/lib/supabase/auth-context";
 import { useI18n } from "@/lib/i18n/context";
+
 export function DemoBanner() {
-  const {user}=useAuth(); const {locale}=useI18n();
+  const { user } = useAuth();
+  const { locale } = useI18n();
   if (!user?.user_metadata?.is_demo) return null;
-  const title=locale==="ur"?"نمونہ دکان کے محفوظ ریکارڈ":locale==="ur-Latn"?"Demo dukaan ke mehfooz records":"Connected demo shop";
-  return <Alert variant="amber" data-testid="demo-shop-banner" className="rounded-xl border-amber-300/80 bg-amber-50/95 shadow-xs">
-    <AlertTriangle className="h-4 w-4"/><div><AlertTitle>{title}</AlertTitle>
-    <AlertDescription>These saved records are synthetic test data. Commands perform real operations in this demo shop. Supplier prices are historical examples.</AlertDescription></div>
-    <Badge variant="amber">Demo account</Badge>
-  </Alert>;
+
+  const notice = locale === "ur"
+    ? "نمونہ دکان کے ریکارڈ صرف مثال کے لیے ہیں۔ آپ کے کیے گئے کام اسی دکان میں محفوظ ہوتے ہیں۔"
+    : locale === "ur-Latn"
+      ? "Demo dukaan ke records misaal ke liye hain. Aap ke kiye gaye kaam isi dukaan mein save hote hain."
+      : "Demo shop with illustrative records. Actions are saved to this shop.";
+
+  return (
+    <p data-testid="demo-shop-banner" className="rounded-lg border border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
+      {notice}
+    </p>
+  );
 }

@@ -91,7 +91,7 @@ export function HomeOverview() {
                 <Calendar className="h-3 w-3" />
                 <span>{todayKarachiLabel}</span>
               </Badge>
-              <Badge variant="amber">{t.home.demoTag}</Badge>
+
             </div>
 
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
@@ -138,7 +138,7 @@ export function HomeOverview() {
             </div>
             <div className="flex items-center justify-between gap-2 text-xs">
               <Badge variant="amber" className="text-[10px]">
-                {t.home.demoTag} · {overview.todayTransactionsCount} txns
+                {overview.todayTransactionsCount} txns
               </Badge>
               <Link
                 href="/sales"
@@ -165,9 +165,7 @@ export function HomeOverview() {
               {overview.totalStockItemsCount}
             </div>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <Badge variant="amber" className="text-[10px]">
-                {t.home.demoTag}
-              </Badge>
+
               <Link
                 href="/stock"
                 className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
@@ -193,9 +191,7 @@ export function HomeOverview() {
               {overview.lowStockItemsCount}
             </div>
             <div className="flex items-center justify-between gap-2 text-xs">
-              <Badge variant="amber" className="text-[10px]">
-                {t.home.demoTag}
-              </Badge>
+
               <Link
                 href="/reorder"
                 className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
@@ -258,9 +254,7 @@ export function HomeOverview() {
                 {t.home.recentActivitySubtitle}
               </CardDescription>
             </div>
-            <Badge variant="amber" className="shrink-0">
-              {t.home.demoTag}
-            </Badge>
+
           </CardHeader>
           <CardContent className="space-y-3">
             {overview.recentActivity.map((item) => {
@@ -338,9 +332,7 @@ export function HomeOverview() {
                   <RefreshCw className="h-3.5 w-3.5 text-primary" />
                   <span>{t.home.reorderReminderTitle}</span>
                 </h3>
-                <Badge variant="amber" className="text-[10px]">
-                  {t.home.demoTag}
-                </Badge>
+
               </div>
 
               {reorderItems.slice(0, 3).map((item) => (

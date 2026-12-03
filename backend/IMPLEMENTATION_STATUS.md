@@ -132,3 +132,14 @@ Browser purchase confirmation added 1 kg received from a 2 kg synthetic invoice,
 Git staging, commits, pushes, PR creation and Vercel publication remain exclusively manual. The existing public Vercel frontend has not yet deployed these changes. Supabase new-user email confirmation configuration/delivery, physical microphone permissions, broad recognition accuracy and production load remain manual or unverified limits. Current evidence and exact manual commands are in the integrated root `DEPLOYMENT_STATUS.md`, `MANUAL_PUBLISHING.md`, `REPOSITORY_AUDIT.json` and `frontend/VERIFICATION.json`.
 
 Final handover updated 2026-12-04, Asia/Karachi. Two additional read-only browser checks passed: actual Supabase refresh after a deliberately simulated persisted expiry, and Urdu RTL mobile layout. Total browser workflow checks are 26. No physically expired JWT or physical microphone test is claimed. The final runtime log scan covered 296 entries without configured credential values. Publication remains manual; the event credit expires today at 08:50 PKT.
+
+
+## Presentation cleanup (2026-12-04)
+
+Updated the existing demo shop in place: 41 natural product names, 13 supplier names and SmartShop General Store, with matching normalized names, ordinary categories and Urdu/Roman Urdu aliases. Denormalized display labels in 46 bills, 766 items and three warning messages were updated without changing business figures. Record IDs, ownership, relationships, stock, sales, price history, dates, invoice references, versions, audit history and retry receipts were preserved. The isolation shop and existing credentials are unchanged.
+
+The frontend keeps its current design with one discreet localized notice. Repeated data badges and seeded-sale tags were removed; the activity feed uses current product names. Future seed runs apply the same presentation cleanup after the existing seed RPC. Historical migrations and runtime backend files were not changed, and no reseed, migration or Cloud Run redeployment occurred.
+
+Verification: 100 selected backend tests passed (85 routine cases and 15 real isolated PostgreSQL cases; 15 opt-in/seed cases deselected), eight frontend tests passed, lint and production build/TypeScript passed, 15 actual deployed API checks passed, and 10 real Chrome checks passed. English, Urdu and Roman Urdu stock queries and genuine Urdu recordings 3–5 passed. Hosted live checks were read-only; sales/bill transaction behaviour was tested against isolated PostgreSQL. Final snapshots confirm business data and the isolation shop remained unchanged. Physical microphone and load testing were not repeated.
+
+Details and exact manual publishing commands are in the root PRESENTATION_CLEANUP.md; sanitized results are in PRESENTATION_VERIFICATION.json. Private snapshots and screenshots remain ignored under .local. Frontend publication remains manual. No staging, commit, push, merge or author metadata was performed by this task.
