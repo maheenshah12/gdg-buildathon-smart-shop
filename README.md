@@ -148,8 +148,6 @@ Cloud Run runs in `asia-south1` with 1 vCPU, 512 MiB memory, request-based billi
 
 The [deployment guide](backend/DEPLOYMENT.md) contains the commands and required configuration. [Deployment status](DEPLOYMENT_STATUS.md) and the [cloud resource record](backend/CLOUD_RESOURCE_EVIDENCE.json) describe what was deployed. Public frontend verification follows manual publication; email confirmation URLs and delivery also need the checks in [the handover](MANUAL_PUBLISHING.md).
 
-The supplied USD 5 event credit has a stated expiry of **December 4, 2026 at 08:50 PKT**. The event billing association was verified, but the remaining balance and actual charges were not independently checked in Billing Reports. Instance limits do not cap spending, and stored images, secrets, source files and usage can remain chargeable after the credit expires. The handover includes monitoring and optional service-disable commands; nothing is automatically disabled or deleted. Google AI Plus does not itself provide Gemini API quota or Cloud credits.
-
 ---
 
 Less manual work. Smarter business. Better decisions.
