@@ -455,21 +455,6 @@ Configure the backend environment variables according to the backend developer's
 Start the FastAPI application using the actual entry point configured by the backend developer.
 
 *The backend startup command and environment variable names should be finalized against the implemented backend files.*
-
----
-
-## 👥 Team Contributions
-
-SmartShop is developed collaboratively as a full-stack AI application.
-
-| Development Area | Responsibilities |
-|---|---|
-| Frontend Development | Responsive UI, dashboards, authentication, multilingual interface, user interactions, and API integration |
-| Backend Development | FastAPI services, Gemini AI agent, function calling, database operations, business logic, and backend deployment |
-| Collaboration | System architecture, API contracts, testing, integration, documentation, and final demonstration |
-
-Both frontend and backend contribute to one unified SmartShop product.
-
 ---
 
 ## 📊 Project Development Status
