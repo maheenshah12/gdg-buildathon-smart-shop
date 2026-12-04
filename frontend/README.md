@@ -18,9 +18,9 @@ npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
 
 Open <http://127.0.0.1:3000>. Node.js 24 was used for verification. `npm.cmd` avoids PowerShell script-policy restrictions.
 
-Production public defaults are in `src/lib/public-config.ts`: the Cloud Run URL and its matching Supabase URL/publishable key. No new Vercel variables or backend secrets are required. Optional environment names remain `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for an alternate backend/project. Production ignores HTTP/localhost API overrides. The default production backend always uses the verified public Supabase pair because the prior Vercel build targeted another project.
+Production settings in `src/lib/public-config.ts` use `https://smart-shop-backend-us.onrender.com` and the existing verified Supabase URL/publishable key. Production builds ignore `NEXT_PUBLIC_API_BASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, including stale HTTPS overrides from Vercel. No backend keys or new Vercel variables are needed.
 
-Local development uses a same-origin rewrite to the configured backend, with a 130-second proxy timeout. Production calls Cloud Run directly and retains the exact Vercel CORS origin. To use an existing local backend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` before `npm.cmd run dev`.
+Local development uses a same-origin rewrite, with a 130-second proxy timeout, and defaults to Render. Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` before `npm.cmd run dev` to use a local backend. Matching public Supabase overrides remain available for an explicitly selected alternate development backend. Render's CORS allows the production Vercel origin; production browsers connect directly to Render.
 
 Never put Gemini keys, Supabase secret/service-role keys, passwords or user tokens into frontend source/environment examples. Actual environment files and generated artifacts are ignored. Existing demo credentials remain privately in the original backend `.local` directory, outside this checkout.
 
@@ -59,7 +59,7 @@ npm.cmd test
 npm.cmd run build
 ```
 
-Production build/TypeScript/lint passed; all eight deterministic frontend tests passed. Fifteen browser read/session/voice/CORS checks and nine write/security/client-validation checks passed against actual Cloud Run/Supabase/Gemini where applicable. One deliberately aborted network request tests key retention, and its successful retry uses the real backend. Signup validation did not create a new account or test email delivery. Urdu browser recording used a virtual microphone replay of the supplied genuine recording; physical microphone permissions are not claimed as tested.
+Production build/TypeScript/lint passed; all eight original deterministic frontend tests passed. Fifteen browser read/session/voice/CORS checks and nine write/security/client-validation checks passed against actual Cloud Run/Supabase/Gemini where applicable. One deliberately aborted network request tests key retention, and its successful retry uses the real backend. Signup validation did not create a new account or test email delivery. Urdu browser recording used a virtual microphone replay of the supplied genuine recording; physical microphone permissions are not claimed as tested.
 
 `VERIFICATION.json` records results and intentional demo mutations. Full private browser evidence and account data are excluded from Git. The direct TypeScript test runner emits a non-blocking Node module-type warning; the production build is successful.
 
@@ -70,3 +70,7 @@ See [deployment status](../DEPLOYMENT_STATUS.md) and [manual publishing](../MANU
 Signup redirects to the existing root `/` via `window.location.origin + '/'`. Check the verified Supabase project's Site URL and allowed root redirects as documented in the handover. New-user email delivery, broader browser/physical-microphone coverage and full production frontend E2E remain manual follow-up after publication.
 
 Two additional read-only browser checks passed: real Supabase session refresh after a simulated stored-expiry timestamp, and Urdu RTL mobile layout. Total browser workflow checks: 26; no business mutations were performed by these additional checks.
+
+## Render migration
+
+The production backend changed from Cloud Run to Render after event credits expired. The visual design and business workflows are unchanged. Four configuration regressions cover stale HTTPS settings, localhost settings, the default Supabase pairing and explicit development overrides. Run the checks above before publication. Existing Cloud Run verification records are historical; final Vercel checks follow the owner's publication.

@@ -1,5 +1,7 @@
 # Manual Git publication and Vercel handover
 
+Current update: publish the verified Oregon backend URL in the frontend configuration and documentation listed below. The original integration and Google Cloud notes are retained as historical context. Existing untracked presentation reports are separate work; review them before including them in any commit.
+
 The integrated checkout is `D:\gdg-buildathon-smart-shop-integrated`, on local branch `backend-integration`, with remote `https://github.com/maheenshah12/gdg-buildathon-smart-shop.git`. The remote default and only branch observed is `main`. The starting commit is `14a917e5c5d6ca8d8ecf3a0d6eff00518a592b4e`. Vercel's configured production branch and account/plan permissions require project-owner verification.
 
 No files were staged, no commits or pushes were made, no merge/rebase/PR was performed, and no Git identity, hook or template was changed. Existing history and contributor metadata were preserved. No AI author/co-author/contributor metadata was introduced.
@@ -39,13 +41,13 @@ If these show new remote changes, inspect and coordinate reconciliation before p
 Only after review and successful checks:
 
 ```powershell
-git add -- .gitignore README.md DEPLOYMENT_STATUS.md MANUAL_PUBLISHING.md REPOSITORY_AUDIT.json frontend backend
+git add -- README.md MANUAL_PUBLISHING.md frontend/README.md frontend/.env.example frontend/src/lib/public-config.ts frontend/next.config.ts frontend/tests/integration.test.mjs
 git diff --cached --check
 git diff --cached --name-only
 git diff --cached --stat
 git diff --cached
 git status --short
-git commit -m "Integrate deployed backend and connect SmartShop workflows"
+git commit --only -m "Use verified Oregon backend" -- README.md MANUAL_PUBLISHING.md frontend/README.md frontend/.env.example frontend/src/lib/public-config.ts frontend/next.config.ts frontend/tests/integration.test.mjs
 git push -u origin backend-integration
 ```
 
@@ -58,10 +60,10 @@ After pushing, use GitHub's normal review workflow at <https://github.com/maheen
 1. In the existing SmartShop Vercel project, verify **Settings → Git → Production Branch**. `main` is the GitHub default/only remote branch observed; the private Vercel setting was not accessible.
 2. Confirm the existing project builds the `frontend` root directory with its existing Next.js configuration and npm lockfile. No alternative project or hosting was created.
 3. Inspect **Deployments** for the newly published commit SHA. Wait for **Ready**, inspect failed build logs if needed, and compare the displayed source commit with your published commit.
-4. Open <https://smartshop-livid.vercel.app/> and verify login, actual dashboard values, a read-only multilingual command, Urdu voice, bill review, suppliers and reorder. In browser Network, verify business requests target `https://smart-shop-backend-658293569276.asia-south1.run.app` with Supabase bearer authentication.
-5. Public source defaults select the verified backend and Supabase project. No new Vercel environment variables are required. If an existing HTTPS `NEXT_PUBLIC_API_BASE_URL` override points elsewhere, remove it or set it exactly to `https://smart-shop-backend-658293569276.asia-south1.run.app`, then redeploy. Optional public Supabase overrides must match the alternate backend; never add Gemini or Supabase server secrets to frontend variables.
+4. Open <https://smartshop-livid.vercel.app/> and verify login, actual dashboard values, a read-only multilingual command, Urdu voice, bill review, suppliers and reorder. In browser Network, verify business requests target `https://smart-shop-backend-us.onrender.com` with Supabase bearer authentication.
+5. Public source defaults select the verified backend and Supabase project. No new Vercel environment variables are required. Production ignores all three `NEXT_PUBLIC_*` backend/Supabase overrides and uses the verified Render/project pair. Remove obsolete dashboard overrides when convenient; no values are needed for the production defaults. Alternate settings apply only to local development. Never add Gemini or Supabase server secrets to frontend variables.
 
-The previous Vercel build used Supabase project `bgpsqntapnosbdurrgca`; the verified backend uses `iydbuqrreozrgxlutnnr`. Source configuration now selects the latter for the default Cloud Run backend, including when old Vercel Supabase variables differ. The old project's accounts and business data were not migrated or modified. Use an existing account from the verified backend project, such as the dedicated demo account kept privately outside Git.
+The previous Vercel build used Supabase project `bgpsqntapnosbdurrgca`; the verified backend uses `iydbuqrreozrgxlutnnr`. Source configuration now selects the latter for the production Render backend, including when old Vercel Supabase variables differ. The old project's accounts and business data were not migrated or modified. Use an existing account from the verified backend project, such as the dedicated demo account kept privately outside Git.
 
 No new Vercel deployment was initiated by this task. GitHub-connected redeployment depends on the existing project's settings and permissions. If Vercel rejects the commit author, have the project owner inspect the exact error and the Git-provider account linkage/team access. Preserve legitimate authorship; do not impersonate the owner, amend attribution or enable a paid plan automatically. Vercel documents collaboration rules in its [official troubleshooting guide](https://vercel.com/docs/deployments/troubleshoot-project-collaboration). No author restriction was observed yet because publication is reserved to you.
 
@@ -77,7 +79,9 @@ In the verified Supabase project `iydbuqrreozrgxlutnnr`, open **Authentication �
 
 The implemented signup uses `emailRedirectTo = window.location.origin + '/'`, and the existing browser client detects the returned session. The callback is the existing root route `/`; there is no invented `/auth/callback` route. Keep the existing email-confirmation policy and verify the project's current email delivery limits/settings. These dashboard settings were not read or changed by the task.
 
-## Cost monitoring and optional suspension
+## Historical Google Cloud cost monitoring and optional suspension
+
+The event credits have expired and the current backend is Render. The following preserves the original Cloud Run handover for reference; no historical cloud resources were deleted or reactivated by this migration.
 
 The existing event billing association is verified. The user supplied USD 5 credit and expiry **2026-12-04 08:50 PKT**; remaining balance/expiry were not independently read from the Billing console. Inspect **Billing → the event account → Credits** and **Reports**, filtered to `smart-shop-buildathon`. Review Cloud Run, Cloud Build, Artifact Registry, Secret Manager, source-storage and logging usage. Billing records may lag usage.
 

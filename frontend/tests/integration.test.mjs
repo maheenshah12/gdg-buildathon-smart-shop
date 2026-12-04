@@ -33,3 +33,48 @@ test("extraction uncertainty can be acknowledged when required by the backend",(
   const bill=draft();bill.document.flags=[{flag_type:"UNCERTAIN_EXTRACTION",message:"Review uncertainty",severity:"warning",details:{}}];
   assert.equal(hasFinancialWarnings(bill.document),true);
 });
+
+// Run config in separate processes so production/development checks are isolated.
+const {execFileSync} = await import("node:child_process");
+const configUrl = new URL("../src/lib/public-config.ts", import.meta.url).href;
+function publicSettings(mode, overrides = {}) {
+  const script = `import * as settings from ${JSON.stringify(configUrl)}; console.log(JSON.stringify(settings));`;
+  return JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", script], {
+    encoding: "utf8",
+    env: {...process.env, NODE_ENV: mode, NEXT_PUBLIC_API_BASE_URL: "", NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", ...overrides},
+  }));
+}
+const verifiedApi = "https://smart-shop-backend-us.onrender.com";
+const verifiedSupabase = "https://iydbuqrreozrgxlutnnr.supabase.co";
+const verifiedPublicKey = "sb_publishable_xUptNzF_k-2Ri4nq201_aA_U-zjMTyv";
+
+test("production ignores obsolete Singapore backend and Supabase overrides", () => {
+  const settings = publicSettings("production", {
+    NEXT_PUBLIC_API_BASE_URL: "https://smart-shop-backend-2hx8.onrender.com",
+    NEXT_PUBLIC_SUPABASE_URL: "https://obsolete-project.supabase.co",
+    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "obsolete-public-key",
+  });
+  assert.equal(settings.PUBLIC_API_URL, verifiedApi);
+  assert.equal(settings.PUBLIC_SUPABASE_URL, verifiedSupabase);
+  assert.equal(settings.PUBLIC_SUPABASE_PUBLISHABLE_KEY, verifiedPublicKey);
+});
+
+test("production ignores localhost overrides", () => {
+  const settings = publicSettings("production", {NEXT_PUBLIC_API_BASE_URL: "http://localhost:8000"});
+  assert.equal(settings.PUBLIC_API_URL, verifiedApi);
+  assert.equal(settings.PUBLIC_SUPABASE_URL, verifiedSupabase);
+});
+
+test("development defaults to Render and keeps its verified Supabase pair", () => {
+  const settings = publicSettings("development", {NEXT_PUBLIC_SUPABASE_URL: "https://obsolete-project.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "obsolete-public-key"});
+  assert.equal(settings.PUBLIC_API_URL, verifiedApi);
+  assert.equal(settings.PUBLIC_SUPABASE_URL, verifiedSupabase);
+  assert.equal(settings.PUBLIC_SUPABASE_PUBLISHABLE_KEY, verifiedPublicKey);
+});
+
+test("explicit local development backend and public project settings still work", () => {
+  const settings = publicSettings("development", {NEXT_PUBLIC_API_BASE_URL: " http://localhost:8000/ ", NEXT_PUBLIC_SUPABASE_URL: "https://local-test-project.supabase.co", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "local-test-public-key"});
+  assert.equal(settings.PUBLIC_API_URL, "http://localhost:8000");
+  assert.equal(settings.PUBLIC_SUPABASE_URL, "https://local-test-project.supabase.co");
+  assert.equal(settings.PUBLIC_SUPABASE_PUBLISHABLE_KEY, "local-test-public-key");
+});

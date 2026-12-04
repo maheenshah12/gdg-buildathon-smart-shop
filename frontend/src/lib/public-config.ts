@@ -1,5 +1,5 @@
 /** Verified public settings for the Render backend and its Supabase project. */
-export const PRODUCTION_API_URL = "https://smart-shop-backend-2hx8.onrender.com";
+export const PRODUCTION_API_URL = "https://smart-shop-backend-us.onrender.com";
 export const PRODUCTION_SUPABASE_URL = "https://iydbuqrreozrgxlutnnr.supabase.co";
 export const PRODUCTION_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_xUptNzF_k-2Ri4nq201_aA_U-zjMTyv";
 
