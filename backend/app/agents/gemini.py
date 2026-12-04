@@ -1,4 +1,7 @@
 import time
+import json
+import logging
+import re
 from functools import lru_cache
 from google import genai
 from google.genai import types, errors
@@ -6,6 +9,35 @@ from pydantic import ValidationError
 from app.config import settings
 from app.schemas.models import Extraction, Transcript, BillDraft
 from app.utils.core import DomainError
+
+logger=logging.getLogger(__name__)
+
+
+def log_upstream_error(error):
+    """Record sanitized Google diagnostics without request bodies or raw exceptions."""
+    s=settings()
+    message=str(getattr(error,'message','') or '')
+    for field in ('gemini_api_key','supabase_publishable_key','supabase_secret_key'):
+        value=getattr(s,field).get_secret_value()
+        if value: message=message.replace(value,'[REDACTED]')
+    message=re.sub(r'AIza[0-9A-Za-z_-]+','[REDACTED]',message)
+    message=re.sub(r'eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+','[REDACTED]',message)
+    message=re.sub(r'(?i)Bearer\s+\S+','Bearer [REDACTED]',message)
+    message=re.sub(r'https?://[^\s<>]+','[REDACTED_URL]',message)
+    message=re.sub(r'[\w.+-]+@[\w.-]+','[REDACTED_EMAIL]',message)
+    message=re.sub(r'projects/[A-Za-z0-9_-]+','projects/[REDACTED]',message)
+    raw=getattr(error,'details',{})
+    raw=raw.get('error',raw) if isinstance(raw,dict) else {}
+    raw=raw if isinstance(raw,dict) else {}
+    details=raw.get('details') or []
+    details=details if isinstance(details,list) else []
+    reasons=[d.get('reason') for d in details if isinstance(d,dict) and re.fullmatch(r'[A-Z][A-Z0-9_]{0,100}',str(d.get('reason','')))]
+    status=getattr(error,'status',None)
+    status=status if re.fullmatch(r'[A-Z][A-Z0-9_]{0,100}',str(status)) else None
+    logger.warning('GEMINI_UPSTREAM_ERROR %s',json.dumps({
+        'http_status':getattr(error,'code',None),'status':status,
+        'error_reasons':reasons,'message':message[:600],
+    },ensure_ascii=True))
 
 def inference_schema(model):
     """Small decoder schema; strict Pydantic validation still runs on every result.
@@ -40,10 +72,12 @@ class Gemini:
         for attempt in range(2):
             try: return client().models.generate_content(model=model,contents=contents,config=config)
             except errors.APIError as e:
+                log_upstream_error(e)
                 if e.code==429: raise DomainError('Gemini quota or rate limit reached.',429) from None
                 if e.code in (500,502,503,504) and attempt==0: time.sleep(.4); continue
                 raise DomainError('Gemini unavailable or model configuration incompatible.',503) from None
-            except Exception:
+            except Exception as e:
+                logger.warning('GEMINI_TRANSPORT_ERROR error_type=%s',type(e).__name__)
                 raise DomainError('Gemini request failed.',503) from None
 
     def structured(self,prompt,raw,mime,schema,system_instruction=None):
