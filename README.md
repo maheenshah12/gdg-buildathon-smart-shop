@@ -21,11 +21,13 @@ Amounts use PKR, business dates follow Asia/Karachi and timestamps are stored in
 | Resource | Link |
 |---|---|
 | Frontend | [smartshop-livid.vercel.app](https://smartshop-livid.vercel.app/) |
-| Backend | [Cloud Run service](https://smart-shop-backend-658293569276.asia-south1.run.app) |
-| API explorer | [Swagger UI](https://smart-shop-backend-658293569276.asia-south1.run.app/docs) |
+| Backend | [Render service](https://smart-shop-backend-2hx8.onrender.com) |
+| API explorer | [Swagger UI](https://smart-shop-backend-2hx8.onrender.com/docs) |
 | Repository | [maheenshah12/gdg-buildathon-smart-shop](https://github.com/maheenshah12/gdg-buildathon-smart-shop) |
 
-The backend is deployed, and the integrated frontend has been tested locally against it. Publish this branch through the existing Vercel workflow to make the latest presentation changes visible on the public site. [Manual publishing](MANUAL_PUBLISHING.md) covers that handover.
+The backend has moved to Render after the Google Cloud event credits expired. The frontend configuration in this checkout uses Render and the existing Supabase project. Publish these changes through the existing Vercel workflow to update the public site. [Manual publishing](MANUAL_PUBLISHING.md) covers the handover.
+
+Current Render checks confirm health, API documentation, demo sign-in and authenticated inventory access. The latest real Gemini stock question returned HTTP 503, so voice, chat and bill extraction on Render are not yet verified working. The same model and existing credentials previously worked locally. This is separate from the frontend hosting update; no credentials or business records have changed.
 
 ## How it works
 
@@ -35,7 +37,7 @@ Gemini handles language, audio transcription and bill extraction, then selects f
 flowchart LR
     User[Shopkeeper] --> Frontend[Next.js on Vercel]
     Frontend --> Auth[Supabase Auth]
-    Frontend -->|Access token| API[FastAPI on Cloud Run]
+    Frontend -->|Access token| API[FastAPI on Render]
     API --> Gemini[Gemini Developer API]
     Gemini --> Tools[Business tools]
     API --> Services[Python services]
@@ -49,7 +51,7 @@ flowchart LR
 | Backend | Python 3.12, FastAPI, Pydantic and the Google Gen AI SDK |
 | AI model | Gemini Developer API, `gemini-3.5-flash-lite` |
 | Authentication and database | Supabase Auth and hosted PostgreSQL |
-| Hosting | Vercel for the frontend; Google Cloud Run and remote Cloud Build for the backend |
+| Hosting | Vercel for the frontend; Render free tier for the backend. The original Cloud Run deployment is retained as historical evidence. |
 
 The model can call only the supplied business tools. It has no access to arbitrary SQL, shell commands, network requests or another shop's records. Sales and confirmed purchases use database transactions, protect against negative stock and handle repeated requests without duplicating a transaction.
 
@@ -87,9 +89,9 @@ npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
 
 Open [localhost:3000](http://127.0.0.1:3000). The defaults in `frontend/src/lib/public-config.ts` connect to the deployed backend and its matching Supabase project. This setup needs no new Vercel environment variables.
 
-To use a local backend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` before starting the frontend. For a different Supabase project, supply the matching public Supabase settings as described in the [frontend README](frontend/README.md). Production ignores HTTP and localhost backend overrides; the default Cloud Run URL stays paired with its Supabase project. The previous Vercel build used a different project, and accounts have not been migrated between them.
+To use a local backend, set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000` before starting the frontend. Alternate public Supabase settings are available only with an explicit local development backend, as described in the [frontend README](frontend/README.md). Production builds always use the verified Render URL and Supabase project, ignoring all three `NEXT_PUBLIC_*` overrides so stale Vercel settings cannot select Cloud Run or another project. No accounts or business records were migrated.
 
-During development, requests go through a same-origin proxy with a 130-second timeout. Production browsers connect directly to Cloud Run, where CORS allows the configured frontend origin and requests have a 120-second limit.
+During development, requests go through a same-origin proxy with a 130-second timeout. Production browsers connect directly to Render, where CORS must allow `https://smartshop-livid.vercel.app`.
 
 ### Backend
 
@@ -110,7 +112,7 @@ The existing demo login is saved privately at `D:\gdg-buildathon-smart-shop\back
 
 The main endpoints are `/voice`, `/chat`, `/bill`, `/stock`, `/sales`, `/suppliers/compare` and `/reorder`, without an extra prefix. The [API contract](backend/API_CONTRACT.md) documents authentication, supporting endpoints, multipart fields, bill review, response schemas and errors.
 
-Every business request needs a Supabase bearer token. The backend verifies the user and derives shop ownership, with row-level security providing database protection. The frontend sends business changes through FastAPI. Only the API URL, Supabase URL and publishable key belong in frontend configuration; Gemini and Supabase secret keys stay on the backend in Secret Manager.
+Every business request needs a Supabase bearer token. The backend verifies the user and derives shop ownership, with row-level security providing database protection. The frontend sends business changes through FastAPI. Only the API URL, Supabase URL and publishable key belong in frontend configuration; Gemini and Supabase secret keys stay in the backend hosting environment; they never belong in Vercel public variables.
 
 Money and quantities use Decimal/NUMERIC arithmetic and are returned as decimal strings. Clients keep the same idempotency key when retrying an action. Bill confirmation adds received quantities, preserves reported shortages and requires acknowledgment of unresolved financial warnings. Unknown costs remain explicit.
 
@@ -131,7 +133,7 @@ Backend test commands and opt-in integration settings are in the [backend README
 | Check | Result |
 |---|---|
 | Frontend TypeScript, lint and production build | Passed |
-| Frontend regression tests | 8 passed |
+| Frontend regression tests | 12 passed, including production configuration checks |
 | Selected backend regression tests | 100 passed, including 15 against an isolated PostgreSQL database |
 | Deployed API checks after presentation cleanup | 15 passed using Cloud Run, Gemini and hosted Supabase |
 | Browser checks after presentation cleanup | 10 passed across login, dashboard, stock, sales, bills, suppliers, reorder and multilingual search |
@@ -146,11 +148,19 @@ See the [frontend test record](frontend/VERIFICATION.json), [deployed API result
 
 ## Deployment and running costs
 
-Cloud Run runs in `asia-south1` with 1 vCPU, 512 MiB memory, request-based billing, zero minimum instances and a maximum of two instances. Four Secret Manager versions are pinned in the service configuration. The build excludes local environments, recordings, dependencies, tests and private artifacts; it uses remote Cloud Build rather than a local Docker engine.
+The current backend runs on Render at <https://smart-shop-backend-2hx8.onrender.com>. Supabase continues to provide the same authentication and database, and Gemini uses the Developer API. The database schema, existing accounts and business records are unchanged.
 
-The [deployment guide](backend/DEPLOYMENT.md) contains the commands and required configuration. [Deployment status](DEPLOYMENT_STATUS.md) and the [cloud resource record](backend/CLOUD_RESOURCE_EVIDENCE.json) describe what was deployed. Public frontend verification follows manual publication; email confirmation URLs and delivery also need the checks in [the handover](MANUAL_PUBLISHING.md).
+Render's free service sleeps after 15 minutes without traffic and can take about a minute to wake up. Open [health](https://smart-shop-backend-2hx8.onrender.com/health) before a demonstration, then wait for the JSON response. Persistent business records stay in Supabase. See [Render's free service limits](https://render.com/docs/free) for the hosting constraints.
 
-The supplied USD 5 event credit has a stated expiry of **December 4, 2026 at 08:50 PKT**. The event billing association was verified, but the remaining balance and actual charges were not independently checked in Billing Reports. Instance limits do not cap spending, and stored images, secrets, source files and usage can remain chargeable after the credit expires. The handover includes monitoring and optional service-disable commands; nothing is automatically disabled or deleted. Google AI Plus does not itself provide Gemini API quota or Cloud credits.
+For Vercel, keep the existing `frontend` root directory. Production configuration is pinned in `frontend/src/lib/public-config.ts`; old backend and Supabase environment overrides are ignored. Remove obsolete overrides from the Vercel dashboard when convenient, then let the Git-connected deployment rebuild the site. Do not place backend secrets in Vercel.
+
+### Historical Google Cloud deployment
+
+SmartShop was originally deployed to Google Cloud Run in `asia-south1` using remote Cloud Build. The verified revision was `smart-shop-backend-00002-cfj`, with successful build `c29b3275-7acf-4aa4-b44f-68e0840f6bac`. The historical endpoint is <https://smart-shop-backend-658293569276.asia-south1.run.app>.
+
+The event credits expired on **December 4, 2026 at 08:50 PKT**, and that endpoint now returns HTTP 503. The deployment has not been deleted or reactivated. The original [deployment guide](backend/DEPLOYMENT.md), [deployment status](DEPLOYMENT_STATUS.md) and [cloud resource record](backend/CLOUD_RESOURCE_EVIDENCE.json) are retained as historical evidence. They are not the current backend setup instructions. No paid services or new cloud resources were activated for the Render migration.
+
+The earlier verification results above describe their original runs. Render health, authentication, database reads and Gemini checks are verified separately during this migration; final public frontend verification follows your publication and Vercel redeployment.
 
 ---
 
