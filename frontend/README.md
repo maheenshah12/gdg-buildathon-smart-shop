@@ -2,7 +2,7 @@
 
 Mobile-first Next.js App Router frontend for Pakistani shopkeepers, with English, Roman Urdu and Urdu/RTL navigation. The existing emerald dashboard, sidebar, mobile navigation and visual identity are preserved.
 
-The frontend is now connected to the actual deployed FastAPI backend. The public Vercel site receives these changes only after the user's manual Git publication and the existing Vercel project finishes deploying that revision.
+The public frontend connects to the FastAPI backend on Render in Oregon and uses the existing Supabase project for authentication.
 
 ## Stack
 
@@ -67,10 +67,10 @@ Production build/TypeScript/lint passed; all eight original deterministic fronte
 
 See [deployment status](../DEPLOYMENT_STATUS.md) and [manual publishing](../MANUAL_PUBLISHING.md). All staging, commits, pushing and any PR creation/merge are reserved to the user. The Vercel owner verifies the deployed commit and production branch/root directory. No direct Vercel deployment was performed.
 
-Signup redirects to the existing root `/` via `window.location.origin + '/'`. Check the verified Supabase project's Site URL and allowed root redirects as documented in the handover. New-user email delivery, broader browser/physical-microphone coverage and full production frontend E2E remain manual follow-up after publication.
+Signup redirects to the existing root `/` via `window.location.origin + '/'`. Check the verified Supabase project's Site URL and allowed root redirects as documented in the handover. New-user email delivery and broader physical-microphone/browser coverage remain outside the recorded integration tests.
 
 Two additional read-only browser checks passed: real Supabase session refresh after a simulated stored-expiry timestamp, and Urdu RTL mobile layout. Total browser workflow checks: 26; no business mutations were performed by these additional checks.
 
 ## Render migration
 
-The production backend changed from Cloud Run to Render after event credits expired. The visual design and business workflows are unchanged. Four configuration regressions cover stale HTTPS settings, localhost settings, the default Supabase pairing and explicit development overrides. Run the checks above before publication. Existing Cloud Run verification records are historical; final Vercel checks follow the owner's publication.
+The production backend changed from Cloud Run to Render after event credits expired. The visual design and business workflows are unchanged. Four configuration regressions cover stale HTTPS settings, localhost settings, the default Supabase pairing and explicit development overrides. Run the checks above before publication. Cloud Run verification records describe the original deployment. The current public application uses the Oregon backend.

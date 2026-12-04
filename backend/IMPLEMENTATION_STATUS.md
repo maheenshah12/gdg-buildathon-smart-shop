@@ -1,5 +1,25 @@
 # SmartShop backend verification report
 
+## Final public verification (2026-12-04)
+
+- Application: https://smartshop-livid.vercel.app/
+- Backend: https://smart-shop-backend-us.onrender.com (Render, Oregon, free tier)
+- API documentation: https://smart-shop-backend-us.onrender.com/docs
+- Repository: https://github.com/maheenshah12/gdg-buildathon-smart-shop
+
+All 17 final public browser checks passed using the actual application, Gemini API and Supabase. They cover demo login, dashboard, inventory aliases, sales, supplier comparison, reorder advice, genuine Gemini text, genuine Urdu audio through the browser recorder, supplier bill extraction, bearer authentication, Oregon-only backend requests and data preservation. These are live integration checks, separate from the earlier deterministic or mocked test suites.
+
+The Urdu question was transcribed as "چینی کا کتنا سٹاک باقی ہے؟" and executed as a stock lookup. Text and voice returned the existing 1.75 kg Sugar balance. Bill extraction saved one pending-review draft; it was not confirmed. Inventory, sales and all existing bills were preserved. An initial report-page read returned a transient 503; reopening the route succeeded. No product code change was needed.
+
+The video uses current public dashboard/text footage alongside clearly labeled earlier local recordings of the genuine bill confirmation and Urdu sale. Its architecture names Render Oregon. Historical Google Cloud deployment and event-credit records remain retained below. The previous Singapore AI availability limitation is resolved for the Oregon deployment.
+
+Private browser evidence and video artifacts are excluded from Git. No credentials belong in this report or the public repository.
+
+<details>
+<summary>Historical Google Cloud deployment and earlier verification records</summary>
+
+These dated records describe the original Cloud Run deployment and earlier test runs. They preserve resource, billing association and event-credit evidence; the current backend is the Oregon service listed above.
+
 Updated 2026-12-03, Asia/Karachi. **Backend deployed to Google Cloud Run and all 25 final deployed smoke checks passed.** Frontend integration and local browser verification passed in `D:\gdg-buildathon-smart-shop-integrated`. No migrations, hosted seed scripts, inventory resets or data deletions were performed.
 
 ## Authorized deployment verification (2026-12-03)
@@ -143,3 +163,5 @@ The frontend keeps its current design with one discreet localized notice. Repeat
 Verification: 100 selected backend tests passed (85 routine cases and 15 real isolated PostgreSQL cases; 15 opt-in/seed cases deselected), eight frontend tests passed, lint and production build/TypeScript passed, 15 actual deployed API checks passed, and 10 real Chrome checks passed. English, Urdu and Roman Urdu stock queries and genuine Urdu recordings 3–5 passed. Hosted live checks were read-only; sales/bill transaction behaviour was tested against isolated PostgreSQL. Final snapshots confirm business data and the isolation shop remained unchanged. Physical microphone and load testing were not repeated.
 
 Details and exact manual publishing commands are in the root PRESENTATION_CLEANUP.md; sanitized results are in PRESENTATION_VERIFICATION.json. Private snapshots and screenshots remain ignored under .local. Frontend publication remains manual. No staging, commit, push, merge or author metadata was performed by this task.
+
+</details>
