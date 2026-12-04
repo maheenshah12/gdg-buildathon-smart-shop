@@ -1,5 +1,25 @@
 # SmartShop deployment and integration status
 
+## Final public verification (2026-12-04)
+
+- Application: https://smartshop-livid.vercel.app/
+- Backend: https://smart-shop-backend-us.onrender.com (Render, Oregon, free tier)
+- API documentation: https://smart-shop-backend-us.onrender.com/docs
+- Repository: https://github.com/maheenshah12/gdg-buildathon-smart-shop
+
+All 17 final public browser checks passed using the actual application, Gemini API and Supabase. They cover demo login, dashboard, inventory aliases, sales, supplier comparison, reorder advice, genuine Gemini text, genuine Urdu audio through the browser recorder, supplier bill extraction, bearer authentication, Oregon-only backend requests and data preservation. These are live integration checks, separate from the earlier deterministic or mocked test suites.
+
+The Urdu question was transcribed as "چینی کا کتنا سٹاک باقی ہے؟" and executed as a stock lookup. Text and voice returned the existing 1.75 kg Sugar balance. Bill extraction saved one pending-review draft; it was not confirmed. Inventory, sales and all existing bills were preserved. An initial report-page read returned a transient 503; reopening the route succeeded. No product code change was needed.
+
+The video uses current public dashboard/text footage alongside clearly labeled earlier local recordings of the genuine bill confirmation and Urdu sale. Its architecture names Render Oregon. Historical Google Cloud deployment and event-credit records remain retained below. The previous Singapore AI availability limitation is resolved for the Oregon deployment.
+
+Private browser evidence and video artifacts are excluded from Git. No credentials belong in this report or the public repository.
+
+<details>
+<summary>Historical Google Cloud deployment and earlier verification records</summary>
+
+These dated records describe the original Cloud Run deployment and earlier test runs. They preserve resource, billing association and event-credit evidence; the current backend is the Oregon service listed above.
+
 Updated 2026-12-04 00:16 PKT.
 
 **Backend deployed and verified. Integrated frontend builds and passes local browser workflows against that backend. Manual Git publication and the subsequent Vercel deployment remain with the user.**
@@ -103,3 +123,5 @@ User-supplied credit: USD 5, expires **2026-12-04 08:50 PKT**. The billing assoc
 Local Chrome dashboard captures are retained privately under the original backend `.local` directory, with the account label masked. They show the local integrated frontend against real Cloud Run, not a newly deployed Vercel revision. Capture final production screenshots after your manual publication. Do not show credentials, token files or unredacted authentication screens.
 
 Final read-only session/layout checks also passed: a simulated persisted-expiry timestamp triggered an actual Supabase token refresh and authenticated stock read (both HTTP 200); Urdu RTL layout passed at 390?844. This did not use a physically expired JWT or change business records. The final credential scan covered 296 runtime log entries and found no configured credentials. Event credit expiry is today, December 4, at 08:50 PKT.
+
+</details>
