@@ -160,8 +160,6 @@ SmartShop was originally deployed to Google Cloud Run in `asia-south1` using rem
 
 The event credits expired on **December 4, 2026 at 08:50 PKT**, and that endpoint now returns HTTP 503. The deployment has not been deleted or reactivated. The original [deployment guide](backend/DEPLOYMENT.md), [deployment status](DEPLOYMENT_STATUS.md) and [cloud resource record](backend/CLOUD_RESOURCE_EVIDENCE.json) are retained as historical evidence. They are not the current backend setup instructions. No paid services or new cloud resources were activated for the Render migration.
 
-The earlier verification results above describe their original runs. Render health, authentication, database reads and Gemini checks are verified separately during this migration; final public frontend verification follows your publication and Vercel redeployment.
-
 ---
 
 Less manual work. Smarter business. Better decisions.
